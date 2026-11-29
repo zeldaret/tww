@@ -1,4 +1,4 @@
-#include "dolphin/dvd/dvdidutils.h"
+#include "dolphin/dvd.h"
 #include "dolphin/os.h"
 #include <string.h>
 

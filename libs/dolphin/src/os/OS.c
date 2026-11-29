@@ -6,7 +6,7 @@
 #include "dolphin/base/PPCArch.h"
 #include "dolphin/db.h"
 #include "dolphin/pad.h"
-#include "dolphin/dvd/dvdfs.h"
+#include "dolphin/dvd.h"
 #include "dolphin/si.h"
 #include <string.h>
 // #include "TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk.h"
@@ -45,6 +45,8 @@ f64 ZeroPS;
 
 extern f64 ZeroF;
 f64 ZeroF;
+
+extern u32 __DVDLongFileNameFlag;
 
 ASM void __OSFPRInit(void) {
 #ifdef __MWERKS__
@@ -640,7 +642,6 @@ ASM void __OSPSInit(void){
 #endif
 }
 
-vu32 __DIRegs[16] AT_ADDRESS(0xCC006000);
 #define DI_CONFIG_IDX 0x9
 #define DI_CONFIG_CONFIG_MASK 0xFF
 

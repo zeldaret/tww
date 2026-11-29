@@ -1,4 +1,4 @@
-#include "dolphin/dvd/dvdqueue.h"
+#include "dolphin/dvd.h"
 #include "dolphin/os.h"
 
 static struct {

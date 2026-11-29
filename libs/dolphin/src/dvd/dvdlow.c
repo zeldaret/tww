@@ -1,5 +1,7 @@
-#include "dolphin/dvd/dvdlow.h"
+#include "dolphin/dvd.h"
 #include "dolphin/os.h"
+
+#include "__dvd.h"
 
 static BOOL FirstRead                    = TRUE;
 static volatile BOOL StopAtNextInt       = FALSE;

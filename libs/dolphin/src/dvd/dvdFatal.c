@@ -1,4 +1,4 @@
-#include "dolphin/dvd/dvdFatal.h"
+#include "dolphin/dvd.h"
 #include "dolphin/gx/GXStruct.h"
 #include "dolphin/os.h"
 

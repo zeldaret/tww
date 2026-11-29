@@ -1,12 +1,8 @@
 #include "dolphin/dvd.h"
-#include "dolphin/dvd/dvderror.h"
-#include "dolphin/dvd/dvdfs.h"
-#include "dolphin/dvd/dvdlow.h"
-#include "dolphin/dvd/dvdqueue.h"
-#include "dolphin/dvd/dvdFatal.h"
-#include "dolphin/dvd/fstload.h"
-#include "dolphin/os.h"
+#include <dolphin/os.h>
 #include <string.h>
+
+#include "__dvd.h"
 
 const char* __DVDVersion = "<< Dolphin SDK - DVD\trelease build: Sep  5 2002 05:34:06 (0x2301) >>";
 
@@ -44,7 +40,7 @@ static DVDCommandChecker checkOptionalCommand = defaultOptionalCommandChecker;
 
 static void stateReadingFST();
 static void cbForStateReadingFST(unsigned long intType);
-static void stateError();
+static void stateError(u32);
 static void stateGettingError();
 static unsigned long CategorizeError(unsigned long error);
 static void cbForStateGettingError(unsigned long intType);

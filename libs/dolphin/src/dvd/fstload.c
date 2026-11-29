@@ -1,4 +1,4 @@
-#include "dolphin/dvd/fstload.h"
+#include "dolphin/dvd.h"
 #include "dolphin/os.h"
 #include "string.h"
 

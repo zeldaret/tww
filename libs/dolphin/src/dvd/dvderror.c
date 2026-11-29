@@ -1,4 +1,4 @@
-#include "dolphin/dvd/dvderror.h"
+#include "dolphin/dvd.h"
 #include "dolphin/os.h"
 
 static u32 ErrorTable[18] = {
