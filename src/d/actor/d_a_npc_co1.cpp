@@ -20,9 +20,15 @@ public:
     /* 0x04 */ s8 field_0x04;
     /* 0x05 */ u8 field_0x05[0x08 - 0x05];
     /* 0x08 */ s32 field_0x08;
-    /* 0x0C */ u8 field_0x0C[0x38 - 0x0C];
+    /* 0x0C */ u8 field_0x0C[0x26 - 0x0C];
+    /* 0x26 */ csXyz mPearlColor;
+    /* 0x2C */ f32 mPearlLightMax;
+    /* 0x30 */ f32 mPearlLightMin;
+    /* 0x34 */ s16 mPearlLightStep;
+    /* 0x36 */ u16 mPearlAlpha;
 }; // Size: 0x38
 
+static daNpc_Co1_HIO_c l_HIO;
 static char* l_evn_tbl[] = {
     "Prl_Flw",
     "Contact",
@@ -116,8 +122,56 @@ bool daNpc_Co1_c::createInit() {
 }
 
 /* 00000588-000008E4       .text setMtx__11daNpc_Co1_cFb */
-void daNpc_Co1_c::setMtx(bool) {
-    /* Nonmatching */
+void daNpc_Co1_c::setMtx(bool i_param1) {
+    if (mbInDemo == 0) {
+        plyTexPttrnAnm();
+        mbMorfAnimStopped = mpMorf->play(&eyePos, 0, 0);
+        mpPearlMorf->setFrame(mpMorf->getFrame());
+        if (mpMorf->getFrame() < mFrame) {
+            mbMorfAnimStopped = true;
+        }
+        mFrame = mpMorf->getFrame();
+        mObjAcch.CrrPos(*dComIfG_Bgsp());
+        switch (mAnmNum) {
+            case 8:
+                field_0x813 = mpMorf->getFrame() >= 15.0f;
+                break;
+            case 4:
+                field_0x813 = 1;
+                break;
+            default:
+                field_0x813 = 0;
+                break;
+        }
+    }
+    tevStr.mRoomNo = dComIfG_Bgsp()->GetRoomId(mObjAcch.m_gnd);
+    tevStr.mEnvrIdxOverride = dComIfG_Bgsp()->GetPolyColor(mObjAcch.m_gnd);
+
+    mDoMtx_stack_c::transS(current.pos.x, current.pos.y, current.pos.z);
+    mDoMtx_stack_c::YrotM(current.angle.y);
+    mpMorf->getModel()->setBaseTRMtx(mDoMtx_stack_c::get());
+    mpMorf->calc();
+
+    mDoMtx_stack_c::copy(mpMorf->getModel()->getAnmMtx(m_bbone_jnt_num));
+    mpPearlMorf->getModel()->setBaseTRMtx(mDoMtx_stack_c::get());
+    mpPearlMorf->calc();
+
+    if (field_0x813) {
+        mDoMtx_stack_c::copy(mpMorf->getModel()->getAnmMtx(m_hnd_R_jnt_num));
+        field_0x6F4->setBaseTRMtx(mDoMtx_stack_c::get());
+        field_0x6F4->calc();
+    }
+    mDoMtx_stack_c::copy(mpPearlMorf->getModel()->getAnmMtx(m_prl_jnt_num));
+    mDoMtx_multVecZero(mDoMtx_stack_c::get(), &mPearlPos);
+    mPearlLight = mPearlPos;
+    field_0x82C = l_HIO.mPearlColor;
+    mPearlAngle += l_HIO.mPearlLightStep;
+    mPearlPulse = std::fabsf(JMASSin(mPearlAngle));
+
+    f32 range = l_HIO.mPearlLightMax - l_HIO.mPearlLightMin;
+    range = range < 0.0f ? 0.0f : range;
+    field_0x834 = cLib_minLimit(l_HIO.mPearlLightMin + range * mPearlPulse, 0.001f);
+    setAttention(i_param1);
 }
 
 /* 000008E4-000008F8       .text anmNum_toResID__11daNpc_Co1_cFi */
@@ -422,7 +476,19 @@ u16 daNpc_Co1_c::next_msgStatus(u32*) {
 
 /* 000017EC-00001894       .text getMsg_CO1_0__11daNpc_Co1_cFv */
 u32 daNpc_Co1_c::getMsg_CO1_0() {
-    /* Nonmatching */
+    if (field_0x80B == 0x98) {
+        return 0x183C;
+    }
+    if (field_0x80B != 0xFF) {
+        return 0x183B;
+    }
+    if (field_0x80A) {
+        return 0x183E;
+    }
+    if (dNpc_chkLetterPassed()) {
+        return dComIfGs_isEventBit(dSv_event_flag_c::UNK_0F04) ? 0x1849 : 0x1841;
+    }
+    return dComIfGs_isEventBit(dSv_event_flag_c::UNK_0F08) ? 0x183A : 0x1839;
 }
 
 /* 00001894-000018D0       .text getMsg__11daNpc_Co1_cFv */
