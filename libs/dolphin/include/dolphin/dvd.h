@@ -3,6 +3,8 @@
 
 #include "global.h"
 
+typedef struct OSContext OSContext;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -162,6 +164,8 @@ typedef void (*DVDOptionalCommandChecker)(DVDCommandBlock* block, void (*cb)(u32
 #define DVDGetLength(fi) (fi)->length
 #define DVDGetFileInfoStatus(fi) (DVDGetCommandBlockStatus(&(fi)->block))
 
+vu32 __DIRegs[16] AT_ADDRESS(0xCC006000);
+
 void DVDInit(void);
 BOOL DVDOpen(const char* filename, DVDFileInfo* fileinfo);
 BOOL DVDClose(DVDFileInfo* fileinfo);
@@ -192,11 +196,23 @@ BOOL DVDSetAutoInvalidation(BOOL autoInval);
 void DVDResume(void);
 static BOOL DVDCancelAsync(DVDCommandBlock* block, DVDCBCallback callback);
 s32 DVDCancel(DVDCommandBlock* block);
-void __DVDPrepareResetAsync(DVDCBCallback callbac);
 BOOL DVDCompareDiskID(DVDDiskID* id1, DVDDiskID* id2);
-void __DVDAudioBufferConfig(struct DVDCommandBlock * block, unsigned long enable, unsigned long size, void (* callback)(long, struct DVDCommandBlock *));
 
-DVDCommandBlock* __DVDPopWaitingQueue(void);
+typedef void (*DVDLowCallback)(u32 intType);
+
+BOOL DVDLowRead(void* addr, u32 length, u32 offset, DVDLowCallback callback);
+BOOL DVDLowSeek(u32 offset, DVDLowCallback callback);
+BOOL DVDLowWaitCoverClose(DVDLowCallback callback);
+BOOL DVDLowReadDiskID(DVDDiskID* diskID, DVDLowCallback callback);
+BOOL DVDLowStopMotor(DVDLowCallback callback);
+BOOL DVDLowRequestError(DVDLowCallback callback);
+BOOL DVDLowInquiry(DVDDriveInfo* info, DVDLowCallback callback);
+BOOL DVDLowAudioStream(u32 subcmd, u32 length, u32 offset, DVDLowCallback callback);
+BOOL DVDLowRequestAudioStatus(u32 subcmd, DVDLowCallback callback);
+BOOL DVDLowAudioBufferConfig(BOOL enable, u32 size, DVDLowCallback callback);
+void DVDLowReset();
+BOOL DVDLowBreak();
+DVDLowCallback DVDLowClearCallback(void);
 
 #define DVD_ASSERTMSGLINE(line, cond, msg) \
     if (!(cond)) \

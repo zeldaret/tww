@@ -285,6 +285,7 @@ cflags_trk = [
 # Dolphin library flags
 cflags_dolphin = [
     *cflags_base,
+    "-ir libs/dolphin/src",
     "-O4,p",
     "-fp_contract off",
 ]

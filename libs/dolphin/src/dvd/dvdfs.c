@@ -1,6 +1,7 @@
-#include "dolphin/dvd/dvdfs.h"
-#include "dolphin/dvd/dvdlow.h"
-#include "dolphin/os/OS.h"
+#include "dolphin/dvd.h"
+#include "dolphin/os.h"
+
+#include <ctype.h>
 
 struct FSTEntry {
     /* 0x00 */ u32 isDirAndStringOff;
