@@ -20,7 +20,9 @@ public:
     /* 0x04 */ s8 field_0x04;
     /* 0x05 */ u8 field_0x05[0x08 - 0x05];
     /* 0x08 */ s32 field_0x08;
-    /* 0x0C */ u8 field_0x0C[0x26 - 0x0C];
+    /* 0x0C */ u8 field_0x0C[0x20 - 0x0C];
+    /* 0x20 */ f32 field_0x20;
+    /* 0x24 */ u16 field_0x24;
     /* 0x26 */ csXyz mPearlColor;
     /* 0x2C */ f32 mPearlLightMax;
     /* 0x30 */ f32 mPearlLightMin;
@@ -456,7 +458,16 @@ void daNpc_Co1_c::set_target(int) {
 
 /* 000014B8-00001554       .text chk_talk__11daNpc_Co1_cFv */
 bool daNpc_Co1_c::chk_talk() {
-    /* Nonmatching */
+    bool ret = true;
+    mItemNo = 0xFF;
+    if (dComIfGp_event_chkTalkXY()) {
+        if (dComIfGp_evmng_ChkPresentEnd()) {
+            mItemNo = dComIfGp_event_getPreItemNo();
+        } else {
+            ret = false;
+        }
+    }
+    return ret;
 }
 
 /* 00001554-00001594       .text chk_partsNotMove__11daNpc_Co1_cFv */
@@ -470,16 +481,55 @@ void daNpc_Co1_c::lookBack() {
 }
 
 /* 00001734-000017EC       .text next_msgStatus__11daNpc_Co1_cFPUl */
-u16 daNpc_Co1_c::next_msgStatus(u32*) {
-    /* Nonmatching */
+u16 daNpc_Co1_c::next_msgStatus(u32* i_msg_no) {
+    u16 msg_status = fopMsgStts_MSG_CONTINUES_e;
+    switch (*i_msg_no) {
+        case 0x183E:
+            *i_msg_no = 0x183F;
+            break;
+        case 0x183F:
+            *i_msg_no = 0x1840;
+            break;
+        case 0x1841:
+            *i_msg_no = 0x1842;
+            break;
+        case 0x1842:
+            *i_msg_no = 0x1843;
+            break;
+        case 0x1843:
+            *i_msg_no = 0x1844;
+            break;
+        case 0x1844:
+            *i_msg_no = 0x1845;
+            break;
+        case 0x1845:
+            *i_msg_no = 0x1846;
+            break;
+        case 0x1846:
+            *i_msg_no = 0x1847;
+            break;
+        case 0x1847:
+            *i_msg_no = 0x1848;
+            break;
+        case 0x1849:
+            *i_msg_no = 0x184A;
+            break;
+        case 0x184A:
+            *i_msg_no = 0x184B;
+            break;
+        default:
+            msg_status = fopMsgStts_MSG_ENDS_e;
+            break;
+    }
+    return msg_status;
 }
 
 /* 000017EC-00001894       .text getMsg_CO1_0__11daNpc_Co1_cFv */
 u32 daNpc_Co1_c::getMsg_CO1_0() {
-    if (field_0x80B == 0x98) {
+    if (mItemNo == 0x98) {
         return 0x183C;
     }
-    if (field_0x80B != 0xFF) {
+    if (mItemNo != 0xFF) {
         return 0x183B;
     }
     if (field_0x80A) {
@@ -504,47 +554,112 @@ u32 daNpc_Co1_c::getMsg() {
 
 /* 000018D0-00001950       .text chkAttention__11daNpc_Co1_cFv */
 bool daNpc_Co1_c::chkAttention() {
-    /* Nonmatching */
+    dAttention_c& attention = dComIfGp_getAttention();
+    if (attention.LockonTruth()) {
+        return this == attention.LockonTarget(0);
+    } else {
+        return this == attention.ActionTarget(0);
+    }
 }
 
 /* 00001950-00001A44       .text setAttention__11daNpc_Co1_cFb */
-void daNpc_Co1_c::setAttention(bool) {
-    /* Nonmatching */
+void daNpc_Co1_c::setAttention(bool i_setEyePos) {
+    if (mAnmNum == 1) {
+        mDoMtx_stack_c::transS(current.pos.x, current.pos.y, current.pos.z);
+        mDoMtx_stack_c::YrotM(current.angle.y);
+        cXyz vec(0.0f, 60.0f, -50.0f);
+        mDoMtx_stack_c::multVec(&vec, &attention_info.position);
+    } else {
+        f32 offset = l_HIO.field_0x20;
+        attention_info.position.set(current.pos.x, current.pos.y + offset, current.pos.z);
+    }
+    if (!mbSetEyePos && !i_setEyePos) {
+        return;
+    }
+
+    eyePos.set(mEyePos.x, mEyePos.y, mEyePos.z);
 }
 
 /* 00001A44-00001A60       .text charDecide__11daNpc_Co1_cFi */
 bool daNpc_Co1_c::charDecide(int) {
-    /* Nonmatching */
+    field_0x860 = 0;
+    mSpecificType = -1;
+    mSpecificType = 0;
+    return true;
 }
 
 /* 00001A60-00001A9C       .text eInit_MDR___11daNpc_Co1_cFv */
 void daNpc_Co1_c::eInit_MDR_() {
-    /* Nonmatching */
+    setAnm_NUM(10, 1);
+    field_0x85F = 0;
 }
 
 /* 00001A9C-00001AC4       .text eInit_RED_LTR___11daNpc_Co1_cFv */
 void daNpc_Co1_c::eInit_RED_LTR_() {
-    /* Nonmatching */
+    setAnm_NUM(8, 1);
 }
 
 /* 00001AC4-00001B50       .text event_actionInit__11daNpc_Co1_cFi */
-void daNpc_Co1_c::event_actionInit(int) {
-    /* Nonmatching */
+void daNpc_Co1_c::event_actionInit(int i_param1) {
+    int* actNo = dComIfGp_evmng_getMyIntegerP(i_param1, "ActNo");
+    if (actNo != NULL) {
+        mActNo = *actNo;
+        switch (mActNo) {
+            case 0:
+                eInit_MDR_();
+                break;
+            case 1:
+                eInit_RED_LTR_();
+                break;
+        }
+    }
 }
 
 /* 00001B50-00001BA8       .text eMove_MDR___11daNpc_Co1_cFv */
-void daNpc_Co1_c::eMove_MDR_() {
-    /* Nonmatching */
+bool daNpc_Co1_c::eMove_MDR_() {
+    bool finished = (int)mpMorf->getFrame() == 0;
+    if (finished) {
+        setAnm_NUM(11, 1);
+    }
+    return finished;
 }
 
 /* 00001BA8-00001C34       .text eMove_RED_LTR___11daNpc_Co1_cFv */
-void daNpc_Co1_c::eMove_RED_LTR_() {
-    /* Nonmatching */
+bool daNpc_Co1_c::eMove_RED_LTR_() {
+    bool ret = false;
+    if (mbMorfAnimStopped) {
+        switch (mAnmNum) {
+            case 8:
+                setAnm_NUM(4, 1);
+                break;
+            case 4:
+                field_0x85E = 7;
+                setStt(2);
+                ret = true;
+                break;
+            default:
+                setAnm_NUM(8, 1);
+                break;
+        }
+    }
+    return ret;
 }
 
 /* 00001C34-00001C84       .text event_action__11daNpc_Co1_cFv */
-void daNpc_Co1_c::event_action() {
-    /* Nonmatching */
+bool daNpc_Co1_c::event_action() {
+    bool ret;
+    switch (mActNo) {
+        case 0:
+            ret = eMove_MDR_();
+            break;
+        case 1:
+            ret = eMove_RED_LTR_();
+            break;
+        default:
+            ret = true;
+            break;
+    }
+    return ret;
 }
 
 /* 00001C84-00001D70       .text privateCut__11daNpc_Co1_cFi */
@@ -554,7 +669,8 @@ void daNpc_Co1_c::privateCut(int) {
 
 /* 00001D70-00001D90       .text endEvent__11daNpc_Co1_cFv */
 void daNpc_Co1_c::endEvent() {
-    /* Nonmatching */
+    dComIfGp_event_reset();
+    mAnmAtr = -1;
 }
 
 /* 00001D90-00001DC8       .text isEventEntry__11daNpc_Co1_cFv */

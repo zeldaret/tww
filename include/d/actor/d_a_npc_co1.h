@@ -55,9 +55,9 @@ public:
     void eInit_MDR_();
     void eInit_RED_LTR_();
     void event_actionInit(int);
-    void eMove_MDR_();
-    void eMove_RED_LTR_();
-    void event_action();
+    bool eMove_MDR_();
+    bool eMove_RED_LTR_();
+    bool event_action();
     void privateCut(int);
     void endEvent();
     BOOL isEventEntry();
@@ -129,7 +129,7 @@ public:
     /* 0x808 */ s8 mbMorfAnimStopped;
     /* 0x809 */ u8 field_0x809;
     /* 0x80A */ s8 field_0x80A;
-    /* 0x80B */ u8 field_0x80B;
+    /* 0x80B */ u8 mItemNo;
     /* 0x80C */ u8 field_0x80C[0x80D - 0x80C];
     /* 0x80D */ u8 field_0x80D;
     /* 0x80E */ u8 field_0x80E[0x80F - 0x80E];
@@ -141,7 +141,7 @@ public:
     /* 0x814 */ u8 field_0x814[0x815 - 0x814];
     /* 0x815 */ u8 field_0x815;
     /* 0x816 */ u8 field_0x816[0x818 - 0x816];
-    /* 0x818 */ int field_0x818;
+    /* 0x818 */ int mbSetEyePos;
     /* 0x81C */ u8 field_0x81C;
     /* 0x81D */ bool mbTalking;
     /* 0x81E */ bool field_0x81E;
@@ -156,7 +156,7 @@ public:
     /* 0x850 */ s16 mPearlAngle;
     /* 0x852 */ u8 field_0x852[0x854 - 0x852];
     /* 0x854 */ u8 field_0x854;
-    /* 0x855 */ s8 field_0x855;
+    /* 0x855 */ s8 mActNo;
     /* 0x856 */ u8 mAnmAtr;
     /* 0x857 */ u8 mAnmTag;
     /* 0x858 */ s8 mBtpNum;
@@ -167,7 +167,7 @@ public:
     /* 0x85E */ u8 field_0x85E;
     /* 0x85F */ u8 field_0x85F;
     /* 0x860 */ u8 field_0x860;
-    /* 0x861 */ u8 mSpecificType;
+    /* 0x861 */ s8 mSpecificType;
     /* 0x862 */ u8 field_0x862;
     /* 0x863 */ s8 field_0x863;
 }; // Size: 0x864
