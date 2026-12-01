@@ -66,11 +66,11 @@ public:
     void setStt(s8);
     BOOL wait_1();
     BOOL wait_2();
-    void wakeup();
+    BOOL wakeup();
     BOOL talk_1();
     BOOL toru_1();
     BOOL read_1();
-    void modoru();
+    BOOL modoru();
     BOOL wait_action1(void*);
     bool demo();
     void shadowDraw();
@@ -96,8 +96,8 @@ public:
     /* 0x6DC */ mDoExt_btkAnm field_0x6DC;
     /* 0x6F0 */ u8 field_0x6F0;
     /* 0x6F1 */ u8 field_0x6F1[0x6F4 - 0x6F1];
-    /* 0x6F4 */ J3DModel* field_0x6F4;
-    /* 0x6F8 */ u32 field_0x6F8;
+    /* 0x6F4 */ J3DModel* mpItemModel;
+    /* 0x6F8 */ u32 mShadowID;
     /* 0x6FC */ J3DAnmTexPattern* field_0x6FC;
     /* 0x700 */ mDoExt_btpAnm field_0x700;
     /* 0x714 */ u8 mBlinkFrame;
@@ -121,7 +121,7 @@ public:
     /* 0x7F2 */ s16 mEventIdTable[3];
     /* 0x7F8 */ s16 mEventIdx;
     /* 0x7FA */ u8 field_0x7FA[0x7FC - 0x7FA];
-    /* 0x7FC */ u16 mTimer;
+    /* 0x7FC */ s16 mTimer;
     /* 0x7FE */ u8 field_0x7FE[0x802 - 0x7FE];
     /* 0x802 */ s16 mLookAtMaxVel;
     /* 0x804 */ s16 mTargetYRot;
@@ -146,11 +146,7 @@ public:
     /* 0x81D */ bool mbTalking;
     /* 0x81E */ bool mHeadOnlyFollow;
     /* 0x81F */ u8 mbInDemo;
-    /* 0x820 */ cXyz mPearlLight;
-    /* 0x82C */ csXyz field_0x82C;
-    /* 0x832 */ u8 field_0x832[0x834 - 0x832];
-    /* 0x834 */ f32 field_0x834;
-    /* 0x838 */ u8 field_0x838[0x840 - 0x838];
+    /* 0x820 */ LIGHT_INFLUENCE mPearlLight;
     /* 0x840 */ cXyz mPearlPos;
     /* 0x84C */ f32 mPearlPulse;
     /* 0x850 */ s16 mPearlAngle;
@@ -164,7 +160,7 @@ public:
     /* 0x85A */ u8 field_0x85A[0x85C - 0x85A];
     /* 0x85C */ s8 mTalkOrder;
     /* 0x85D */ s8 mStatus;
-    /* 0x85E */ u8 field_0x85E;
+    /* 0x85E */ s8 field_0x85E;
     /* 0x85F */ s8 mLookBackState;
     /* 0x860 */ u8 field_0x860;
     /* 0x861 */ s8 mSpecificType;

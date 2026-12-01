@@ -161,19 +161,21 @@ void daNpc_Co1_c::setMtx(bool i_param1) {
 
     if (field_0x813) {
         mDoMtx_stack_c::copy(mpMorf->getModel()->getAnmMtx(m_hnd_R_jnt_num));
-        field_0x6F4->setBaseTRMtx(mDoMtx_stack_c::get());
-        field_0x6F4->calc();
+        mpItemModel->setBaseTRMtx(mDoMtx_stack_c::get());
+        mpItemModel->calc();
     }
     mDoMtx_stack_c::copy(mpPearlMorf->getModel()->getAnmMtx(m_prl_jnt_num));
     mDoMtx_multVecZero(mDoMtx_stack_c::get(), &mPearlPos);
-    mPearlLight = mPearlPos;
-    field_0x82C = l_HIO.mPearlColor;
+    mPearlLight.mPos = mPearlPos;
+    mPearlLight.mColor.r = l_HIO.mPearlColor.x;
+    mPearlLight.mColor.g = l_HIO.mPearlColor.y;
+    mPearlLight.mColor.b = l_HIO.mPearlColor.z;
     mPearlAngle += l_HIO.mPearlLightStep;
     mPearlPulse = std::fabsf(JMASSin(mPearlAngle));
 
     f32 range = l_HIO.mPearlLightMax - l_HIO.mPearlLightMin;
     range = range < 0.0f ? 0.0f : range;
-    field_0x834 = cLib_minLimit(l_HIO.mPearlLightMin + range * mPearlPulse, 0.001f);
+    mPearlLight.mPower = cLib_minLimit(l_HIO.mPearlLightMin + range * mPearlPulse, 0.001f);
     setAttention(i_param1);
 }
 
@@ -482,7 +484,8 @@ void daNpc_Co1_c::set_target(int i_param1) {
             f32 distance = fopAcM_searchActorDistance(this, dComIfGp_getPlayer(0));
             s16 angle = fopAcM_searchActorAngleY(this, dComIfGp_getPlayer(0));
             mDoMtx_stack_c::transS(current.pos.x, pos.y, current.pos.z);
-            mDoMtx_stack_c::YrotM(angle - 0x2000);
+            angle -= 0x2000;
+            mDoMtx_stack_c::YrotM(angle);
             pos.set(0.0f, 0.0f, distance);
             mDoMtx_stack_c::multVec(&pos, &mLookAtPos);
             mLookBackState = 2;
@@ -493,7 +496,7 @@ void daNpc_Co1_c::set_target(int i_param1) {
 /* 000014B8-00001554       .text chk_talk__11daNpc_Co1_cFv */
 bool daNpc_Co1_c::chk_talk() {
     bool ret = true;
-    mItemNo = 0xFF;
+    mItemNo = dItemNo_NONE_e;
     if (dComIfGp_event_chkTalkXY()) {
         if (dComIfGp_evmng_ChkPresentEnd()) {
             mItemNo = dComIfGp_event_getPreItemNo();
@@ -601,10 +604,10 @@ u16 daNpc_Co1_c::next_msgStatus(u32* i_msg_no) {
 
 /* 000017EC-00001894       .text getMsg_CO1_0__11daNpc_Co1_cFv */
 u32 daNpc_Co1_c::getMsg_CO1_0() {
-    if (mItemNo == 0x98) {
+    if (mItemNo == dItemNo_FATHER_LETTER_e) {
         return 0x183C;
     }
-    if (mItemNo != 0xFF) {
+    if (mItemNo != dItemNo_NONE_e) {
         return 0x183B;
     }
     if (field_0x80A) {
@@ -837,37 +840,144 @@ void daNpc_Co1_c::setStt(s8 i_status) {
 
 /* 00001FD4-0000205C       .text wait_1__11daNpc_Co1_cFv */
 BOOL daNpc_Co1_c::wait_1() {
-    /* Nonmatching */
+    if (mTalkOrder == 1 || mTalkOrder >= 3) {
+        return TRUE;
+    }
+    if (mbTalking) {
+        if (chk_talk()) {
+            field_0x85E = 4;
+            setStt(3);
+        }
+        return TRUE;
+    }
+    mTalkOrder = 2;
+    return TRUE;
 }
 
 /* 0000205C-00002114       .text wait_2__11daNpc_Co1_cFv */
 BOOL daNpc_Co1_c::wait_2() {
-    /* Nonmatching */
+    if (mbTalking) {
+        if (chk_talk()) {
+            if (dNpc_chkLetterPassed()) {
+                field_0x85E = 7;
+            } else {
+                field_0x85E = 4;
+            }
+            setStt(2);
+        }
+        return TRUE;
+    }
+    mTalkOrder = 2;
+    if (field_0x81C) {
+        mTimer = 0x3C;
+    }
+    if (cLib_calcTimer(&mTimer)) {
+        mLookBackState = 1;
+    } else {
+        mLookBackState = 0;
+    }
+    return TRUE;
 }
 
 /* 00002114-00002150       .text wakeup__11daNpc_Co1_cFv */
-void daNpc_Co1_c::wakeup() {
-    /* Nonmatching */
+BOOL daNpc_Co1_c::wakeup() {
+    if (mbMorfAnimStopped) {
+        field_0x85E = 4;
+        setStt(2);
+    }
+    return TRUE;
 }
 
 /* 00002150-0000234C       .text talk_1__11daNpc_Co1_cFv */
 BOOL daNpc_Co1_c::talk_1() {
-    /* Nonmatching */
+    u8 ret = chk_partsNotMove();
+    if (mTalkOrder == 1 || mTalkOrder >= 3) {
+        return TRUE;
+    }
+    u8 letter_passed = dNpc_chkLetterPassed();
+    if (letter_passed && !field_0x80A && !dComIfGs_isEventBit(dSv_event_flag_c::UNK_0F04)) {
+        if (mTalkOrder != 3) {
+            mItemNo = dItemNo_NONE_e;
+            mbTalking = 0;
+            endEvent();
+            mTalkOrder = 3;
+        }
+        return TRUE;
+    }
+    talk(1);
+    if (mpCurrMsg != NULL) {
+        switch (mpCurrMsg->mStatus) {
+            case fopMsgStts_MSG_DESTROYED_e:
+                switch (mCurrMsgNo) {
+                    case 0x1839:
+                        dComIfGs_onEventBit(dSv_event_flag_c::UNK_0F08);
+                        break;
+                    case 0x1848:
+                        dComIfGs_onEventBit(dSv_event_flag_c::UNK_0F04);
+                        break;
+                    case 0x1840:
+                        field_0x80A = 0;
+                        break;
+                }
+                if (mItemNo == dItemNo_FATHER_LETTER_e) {
+                    mTalkOrder = 5;
+                    dComIfGp_evmng_CancelPresent();
+                    dComIfGs_setReserveItemEmpty();
+                    endEvent();
+                    field_0x80A = 1;
+                } else {
+                    setStt(field_0x85E);
+                    if (field_0x85E != 7) {
+                        mbTalking = false;
+                        endEvent();
+                    }
+                }
+                mItemNo = dItemNo_NONE_e;
+                mTimer = 0x3C;
+                break;
+            case fopMsgStts_MSG_TYPING_e:
+            case fopMsgStts_BOX_OPENING_e:
+                if (mCurrMsgNo == 0x184B) {
+                    mLookBackState = 0;
+                }
+                break;
+        }
+    }
+
+    return ret;
 }
 
 /* 0000234C-000023BC       .text toru_1__11daNpc_Co1_cFv */
 BOOL daNpc_Co1_c::toru_1() {
-    /* Nonmatching */
+    if (mbTalking) {
+        if (mItemNo == dItemNo_FATHER_LETTER_e) {
+            mItemNo = dItemNo_NONE_e;
+            setAnm_NUM(8, 1);
+        }
+        if (mbMorfAnimStopped) {
+            setStt(6);
+        }
+    }
+    return FALSE;
 }
 
 /* 000023BC-000023F8       .text read_1__11daNpc_Co1_cFv */
 BOOL daNpc_Co1_c::read_1() {
-    /* Nonmatching */
+    if (mbMorfAnimStopped) {
+        field_0x85E = 7;
+        setStt(2);
+    }
+    return FALSE;
 }
 
 /* 000023F8-00002458       .text modoru__11daNpc_Co1_cFv */
-void daNpc_Co1_c::modoru() {
-    /* Nonmatching */
+BOOL daNpc_Co1_c::modoru() {
+    if ((int)mpMorf->getFrame() == 0) {
+        setStt(4);
+        mbTalking = false;
+        endEvent();
+    }
+    return TRUE;
 }
 
 /* 00002458-000025DC       .text wait_action1__11daNpc_Co1_cFPv */
@@ -882,7 +992,23 @@ bool daNpc_Co1_c::demo() {
 
 /* 0000271C-000027AC       .text shadowDraw__11daNpc_Co1_cFv */
 void daNpc_Co1_c::shadowDraw() {
-    /* Nonmatching */
+    cXyz local_18(current.pos.x, current.pos.y + 150.0f, current.pos.z);
+
+    mShadowID = dComIfGd_setShadow(
+        mShadowID,
+        1,
+        mpMorf->getModel(),
+        &local_18,
+        800.0f,
+        40.0f,
+        current.pos.y,
+        mObjAcch.GetGroundH(),
+        mObjAcch.m_gnd,
+        &tevStr,
+        0,
+        1.0,
+        dDlst_shadowControl_c::getSimpleTex()
+    );
 }
 
 /* 000027AC-0000295C       .text _draw__11daNpc_Co1_cFv */
@@ -897,12 +1023,19 @@ BOOL daNpc_Co1_c::_execute() {
 
 /* 00002B08-00002B6C       .text _delete__11daNpc_Co1_cFv */
 BOOL daNpc_Co1_c::_delete() {
-    /* Nonmatching */
+    dComIfG_resDelete(&mPhase, "Co");
+    dKy_plight_cut((LIGHT_INFLUENCE*)&mPearlLight);
+    if (heap != NULL) {
+        if (mpMorf != NULL) {
+            mpMorf->stopZelAnime();
+        }
+    }
+    return TRUE;
 }
 
 /* 00002B6C-00002B8C       .text CheckCreateHeap__FP10fopAc_ac_c */
-static BOOL CheckCreateHeap(fopAc_ac_c*) {
-    /* Nonmatching */
+static BOOL CheckCreateHeap(fopAc_ac_c* i_this) {
+    return static_cast<daNpc_Co1_c*>(i_this)->CreateHeap();
 }
 
 /* 00002B8C-00002CAC       .text _create__11daNpc_Co1_cFv */
@@ -922,7 +1055,12 @@ J3DModelData* daNpc_Co1_c::create_prl_Anm() {
 
 /* 00003578-00003634       .text create_itm_Mdl__11daNpc_Co1_cFv */
 bool daNpc_Co1_c::create_itm_Mdl() {
-    /* Nonmatching */
+    mpItemModel = NULL;
+    J3DModelData* a_mdl_dat;
+    a_mdl_dat = (J3DModelData*)dComIfG_getObjectIDRes("Co", dRes_ID_CO_BDL_CO_LETTER_e);
+    JUT_ASSERT(0x86E, a_mdl_dat != NULL);
+    mpItemModel = mDoExt_J3DModel__create(a_mdl_dat, 0x80000, 0x11000002);
+    return true;
 }
 
 /* 00003634-000037C8       .text CreateHeap__11daNpc_Co1_cFv */
