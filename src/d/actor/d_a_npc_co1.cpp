@@ -96,7 +96,7 @@ bool daNpc_Co1_c::createInit() {
     gravity = -4.5f;
     mLookAtPos = current.pos;
     field_0x81E = true;
-    field_0x72C.setActorInfo2("Co1", this);
+    mEventCut.setActorInfo2("Co1", this);
     mAnmNum = 0xB;
 
     bool init_success;
@@ -448,7 +448,26 @@ void daNpc_Co1_c::checkOrder() {
 
 /* 00001288-000013AC       .text setCollision_SP___11daNpc_Co1_cFv */
 void daNpc_Co1_c::setCollision_SP_() {
-    /* Nonmatching */
+    cXyz pos, temp;
+    f32 radius, height;
+    if (!mbTalking) {
+        if (mAnmNum == 1) {
+            mDoMtx_stack_c::transS(current.pos);
+            mDoMtx_stack_c::YrotM(current.angle.y);
+            temp.set(0.0f, 0.0f, -20.0f);
+            radius = 70.0f;
+            height = 60.0f;
+            mDoMtx_stack_c::multVec(&temp, &pos);
+        } else {
+            pos.set(current.pos.x, current.pos.y, current.pos.z);
+            radius = 40.0f;
+            height = 90.0f;
+        }
+        mCyl.SetC(pos);
+        mCyl.SetR(radius);
+        mCyl.SetH(height);
+        dComIfG_Ccsp()->Set(&mCyl);
+    }
 }
 
 /* 000013AC-000014B8       .text set_target__11daNpc_Co1_cFi */
@@ -675,7 +694,7 @@ void daNpc_Co1_c::endEvent() {
 
 /* 00001D90-00001DC8       .text isEventEntry__11daNpc_Co1_cFv */
 BOOL daNpc_Co1_c::isEventEntry() {
-    /* Nonmatching */
+    dComIfGp_evmng_getMyStaffId(mEventCut.getActorName());
 }
 
 /* 00001DC8-00001EC0       .text event_proc__11daNpc_Co1_cFi */

@@ -105,7 +105,7 @@ public:
     /* 0x716 */ s16 mBlinkTimer;
     /* 0x718 */ ActionFunc mCurrActionFunc;
     /* 0x724 */ u8 field_0x724[0x72C - 0x724];
-    /* 0x72C */ dNpc_EventCut_c field_0x72C;
+    /* 0x72C */ dNpc_EventCut_c mEventCut;
     /* 0x798 */ u8 field_0x798[0x79C - 0x798];
     /* 0x79C */ cXyz field_0x79C;
     /* 0x7A8 */ csXyz field_0x7A8;
