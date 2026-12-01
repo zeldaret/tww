@@ -115,16 +115,16 @@ public:
     /* 0x7C8 */ u8 field_0x7C8[0x7D4 - 0x7C8];
     /* 0x7D4 */ f32 mFrame;
     /* 0x7D8 */ u8 field_0x7D8[0x7EC - 0x7D8];
-    /* 0x7EC */ s16 field_0x7EC;
-    /* 0x7EE */ s16 field_0x7EE;
-    /* 0x7F0 */ s16 field_0x7F0;
+    /* 0x7EC */ s16 mJointHeadY;
+    /* 0x7EE */ s16 mJointBackboneY;
+    /* 0x7F0 */ s16 mActorAngleY;
     /* 0x7F2 */ s16 mEventIdTable[3];
     /* 0x7F8 */ s16 mEventIdx;
     /* 0x7FA */ u8 field_0x7FA[0x7FC - 0x7FA];
-    /* 0x7FC */ u16 field_0x7FC;
+    /* 0x7FC */ u16 mTimer;
     /* 0x7FE */ u8 field_0x7FE[0x802 - 0x7FE];
-    /* 0x802 */ s16 field_0x802;
-    /* 0x804 */ s16 field_0x804;
+    /* 0x802 */ s16 mLookAtMaxVel;
+    /* 0x804 */ s16 mTargetYRot;
     /* 0x806 */ u8 field_0x806[0x808 - 0x806];
     /* 0x808 */ s8 mbMorfAnimStopped;
     /* 0x809 */ u8 field_0x809;
@@ -144,7 +144,7 @@ public:
     /* 0x818 */ int mbSetEyePos;
     /* 0x81C */ u8 field_0x81C;
     /* 0x81D */ bool mbTalking;
-    /* 0x81E */ bool field_0x81E;
+    /* 0x81E */ bool mHeadOnlyFollow;
     /* 0x81F */ u8 mbInDemo;
     /* 0x820 */ cXyz mPearlLight;
     /* 0x82C */ csXyz field_0x82C;
@@ -155,7 +155,7 @@ public:
     /* 0x84C */ f32 mPearlPulse;
     /* 0x850 */ s16 mPearlAngle;
     /* 0x852 */ u8 field_0x852[0x854 - 0x852];
-    /* 0x854 */ u8 field_0x854;
+    /* 0x854 */ s8 mActionIndex;
     /* 0x855 */ s8 mActNo;
     /* 0x856 */ u8 mAnmAtr;
     /* 0x857 */ u8 mAnmTag;
@@ -165,10 +165,10 @@ public:
     /* 0x85C */ s8 mTalkOrder;
     /* 0x85D */ s8 mStatus;
     /* 0x85E */ u8 field_0x85E;
-    /* 0x85F */ u8 field_0x85F;
+    /* 0x85F */ s8 mLookBackState;
     /* 0x860 */ u8 field_0x860;
     /* 0x861 */ s8 mSpecificType;
-    /* 0x862 */ u8 field_0x862;
+    /* 0x862 */ u8 mActionPhase;
     /* 0x863 */ s8 field_0x863;
 }; // Size: 0x864
 
