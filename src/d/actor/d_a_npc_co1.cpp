@@ -471,8 +471,22 @@ void daNpc_Co1_c::setCollision_SP_() {
 }
 
 /* 000013AC-000014B8       .text set_target__11daNpc_Co1_cFi */
-void daNpc_Co1_c::set_target(int) {
-    /* Nonmatching */
+void daNpc_Co1_c::set_target(int i_param1) {
+    switch (i_param1) {
+        case 0:
+            field_0x85F = 0;
+            break;
+        case 1:
+            cXyz pos = dNpc_playerEyePos(-20.0f);
+            f32 distance = fopAcM_searchActorDistance(this, dComIfGp_getPlayer(0));
+            s16 angle = fopAcM_searchActorAngleY(this, dComIfGp_getPlayer(0));
+            mDoMtx_stack_c::transS(current.pos.x, pos.y, current.pos.z);
+            mDoMtx_stack_c::YrotM(angle - 0x2000);
+            pos.set(0.0f, 0.0f, distance);
+            mDoMtx_stack_c::multVec(&pos, &mLookAtPos);
+            field_0x85F = 2;
+            break;
+    }
 }
 
 /* 000014B8-00001554       .text chk_talk__11daNpc_Co1_cFv */
