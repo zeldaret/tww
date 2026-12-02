@@ -669,7 +669,7 @@ void daNpc_Co1_c::setAttention(bool i_setEyePos) {
 
 /* 00001A44-00001A60       .text charDecide__11daNpc_Co1_cFi */
 bool daNpc_Co1_c::charDecide(int) {
-    field_0x860 = 0;
+    mType = 0;
     mSpecificType = -1;
     mSpecificType = 0;
     return true;
@@ -1203,17 +1203,91 @@ static BOOL CheckCreateHeap(fopAc_ac_c* i_this) {
 
 /* 00002B8C-00002CAC       .text _create__11daNpc_Co1_cFv */
 cPhs_State daNpc_Co1_c::_create() {
-    /* Nonmatching */
+    fopAcM_ct_Retail(this, daNpc_Co1_c);
+    static u32 a_size_tbl[] = { 0x272E0 };
+    cPhs_State state = dComIfG_resLoad(&mPhase, "Co");
+    if (state != cPhs_COMPLEATE_e) {
+        return state;
+    }
+    u32 tmp = fopAcM_GetParam(this) & 0xFF;
+    if (!charDecide(tmp)) {
+        return cPhs_ERROR_e;
+    }
+    if (!fopAcM_entrySolidHeap(this, CheckCreateHeap, a_size_tbl[mType])) {
+        return cPhs_ERROR_e;
+    }
+
+    fopAcM_SetMtx(this, mpMorf->getModel()->getBaseTRMtx());
+    fopAcM_setCullSizeBox(this, -40.0, -20.0, -100.0, 40.0, 100.0, 60.0);
+
+    if (!createInit()) {
+        return cPhs_ERROR_e;
+    }
+    return state;
 }
 
 /* 00003150-000033C0       .text create_Anm__11daNpc_Co1_cFv */
 J3DModelData* daNpc_Co1_c::create_Anm() {
-    /* Nonmatching */
+    J3DModelData* a_mdl_dat = (J3DModelData*)dComIfG_getObjectIDRes("Co", dRes_ID_CO_BDL_CO_e);
+    JUT_ASSERT(0x81F, a_mdl_dat != NULL);
+    mpMorf = new mDoExt_McaMorf(
+        a_mdl_dat,
+        NULL,
+        NULL,
+        (J3DAnmTransform*)dComIfG_getObjectIDRes("Co", dRes_ID_CO_BCK_CO_WAIT01_e),
+        J3DFrameCtrl::EMode_LOOP,
+        1.0f,
+        0,
+        -1,
+        TRUE,
+        NULL,
+        0x80000,
+        0x11020022
+    );
+    if (mpMorf == NULL) {
+        return NULL;
+    } else if (mpMorf->getModel() == NULL) {
+        mpMorf = NULL;
+        return NULL;
+    }
+
+    m_hed_jnt_num = a_mdl_dat->getJointName()->getIndex("head");
+    JUT_ASSERT(0x833, m_hed_jnt_num >= 0);
+    m_bbone_jnt_num = a_mdl_dat->getJointName()->getIndex("backbone");
+    JUT_ASSERT(0x836, m_bbone_jnt_num >= 0);
+    m_hnd_R_jnt_num = a_mdl_dat->getJointName()->getIndex("handR");
+    JUT_ASSERT(0x839, m_hnd_R_jnt_num >= 0);
+    return a_mdl_dat;
 }
 
 /* 000033C0-00003578       .text create_prl_Anm__11daNpc_Co1_cFv */
 J3DModelData* daNpc_Co1_c::create_prl_Anm() {
-    /* Nonmatching */
+    J3DModelData* a_mdl_dat = (J3DModelData*)dComIfG_getObjectIDRes("Co", dRes_ID_CO_BDL_CO_PEAL_e);
+    JUT_ASSERT(0x848, a_mdl_dat != NULL);
+    mpPearlMorf = new mDoExt_McaMorf(
+        a_mdl_dat,
+        NULL,
+        NULL,
+        (J3DAnmTransform*)dComIfG_getObjectIDRes("Co", dRes_ID_CO_BCK_COPEAL_WAIT01_e),
+        J3DFrameCtrl::EMode_LOOP,
+        1.0f,
+        0,
+        -1,
+        TRUE,
+        NULL,
+        0x80000,
+        0x15021222
+    );
+    if (mpPearlMorf == NULL) {
+        return NULL;
+    } else if (mpPearlMorf->getModel() == NULL) {
+        mpPearlMorf = NULL;
+        return NULL;
+    }
+
+    m_prl_jnt_num = a_mdl_dat->getJointName()->getIndex("co_pearl");
+    JUT_ASSERT(0x85C, m_prl_jnt_num >= 0);
+    return a_mdl_dat;
 }
 
 /* 00003578-00003634       .text create_itm_Mdl__11daNpc_Co1_cFv */
@@ -1228,7 +1302,40 @@ bool daNpc_Co1_c::create_itm_Mdl() {
 
 /* 00003634-000037C8       .text CreateHeap__11daNpc_Co1_cFv */
 BOOL daNpc_Co1_c::CreateHeap() {
-    /* Nonmatching */
+    J3DModelData* anm_model = create_Anm();
+    if (!anm_model) {
+        return FALSE;
+    }
+    mBtpNum = 6;
+    if (!iniTexPttrnAnm(false)) {
+        mpMorf = NULL;
+        return FALSE;
+    }
+    J3DModelData* modeldat = create_prl_Anm();
+    if (!modeldat) {
+        mpMorf = NULL;
+        return FALSE;
+    }
+    if (!setBtk(false)) {
+        mpMorf = NULL;
+        mpPearlMorf = NULL;
+        return FALSE;
+    }
+    if (create_itm_Mdl()) {
+        for (u16 i = 0; i < anm_model->getJointNum(); i++) {
+            if ((i == m_hed_jnt_num) || (i == m_bbone_jnt_num)) {
+                mpMorf->getModel()->getModelData()->getJointNodePointer(i)->setCallBack(nodeCallBack_Co1);
+            }
+        }
+        mpMorf->getModel()->setUserArea((uintptr_t)this);
+        mAcchCir.SetWall(30.0f, 40.0f);
+        mObjAcch.Set(fopAcM_GetPosition_p(this), fopAcM_GetOldPosition_p(this), this, 1, &mAcchCir, fopAcM_GetSpeed_p(this), NULL, NULL);
+        return TRUE;
+    } else {
+        mpMorf = NULL;
+        mpPearlMorf = NULL;
+        return FALSE;
+    }
 }
 
 /* 000037C8-000037E8       .text daNpc_Co1_Create__FP10fopAc_ac_c */

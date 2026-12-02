@@ -162,7 +162,7 @@ public:
     /* 0x85D */ s8 mStatus;
     /* 0x85E */ s8 field_0x85E;
     /* 0x85F */ s8 mLookBackState;
-    /* 0x860 */ u8 field_0x860;
+    /* 0x860 */ s8 mType;
     /* 0x861 */ s8 mSpecificType;
     /* 0x862 */ s8 mActionPhase;
     /* 0x863 */ s8 field_0x863;
