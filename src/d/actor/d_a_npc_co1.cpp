@@ -89,8 +89,10 @@ void daNpc_Co1_c::nodeCo1Control(J3DNode* i_node, J3DModel* i_model) {
 bool daNpc_Co1_c::init_CO1_0() {
     bool res = dComIfGs_isSymbol(1) == FALSE;
     if (res) {
+#if VERSION > VERSION_DEMO
         fopAcM_OffStatus(this, fopAcStts_NOCULLEXEC_e);
         fopAcM_OnStatus(this, fopAcStts_UNK4000_e);
+#endif
         set_action(&daNpc_Co1_c::wait_action1, NULL);
     }
     return res;
@@ -183,8 +185,7 @@ void daNpc_Co1_c::setMtx(bool i_param1) {
     mPearlAngle += l_HIO.mPearlLightStep;
     mPearlPulse = std::fabsf(JMASSin(mPearlAngle));
 
-    f32 range = l_HIO.mPearlLightMax - l_HIO.mPearlLightMin;
-    range = range < 0.0f ? 0.0f : range;
+    f32 range = cLib_minLimit(l_HIO.mPearlLightMax - l_HIO.mPearlLightMin, 0.0f);
     mPearlLight.mPower = cLib_minLimit(l_HIO.mPearlLightMin + range * mPearlPulse, 0.001f);
     setAttention(i_param1);
 }
@@ -219,7 +220,7 @@ bool daNpc_Co1_c::setBtp(bool i_modify, int i_btpNum) {
     J3DModelData* model_data = mpMorf->getModel()->getModelData();
     int resID = btpNum_toResID(i_btpNum);
     m_hed_tex_pttrn = reinterpret_cast<J3DAnmTexPattern*>(dComIfG_getObjectIDRes("Co", resID));
-    JUT_ASSERT(0x1CE, m_hed_tex_pttrn != NULL);
+    JUT_ASSERT(DEMO_SELECT(0x1CC, 0x1CE), m_hed_tex_pttrn != NULL);
     int initVal = mBtpAnim.init(model_data, m_hed_tex_pttrn, 1, 2, 1.0f, 0, -1, i_modify, 0);
     bool o_retval = initVal == 1;
     if (o_retval) {
@@ -233,7 +234,7 @@ bool daNpc_Co1_c::setBtp(bool i_modify, int i_btpNum) {
 bool daNpc_Co1_c::setBtk(bool i_modify) {
     J3DModelData* model_data = mpPearlMorf->getModel()->getModelData();
     m_prl_btk = (J3DAnmTextureSRTKey*)dComIfG_getObjectIDRes("Co", dRes_ID_CO_BTK_CO_PEAL_e);
-    JUT_ASSERT(0x1EA, m_prl_btk != NULL);
+    JUT_ASSERT(DEMO_SELECT(0x1E8, 0x1EA), m_prl_btk != NULL);
     bool ret = mPearlBtkAnm.init(model_data, m_prl_btk, 1, 2, 1.0f, 0, -1, i_modify, 0) == TRUE;
     if (ret) {
         mPearlBtkFrame = 0;
@@ -443,7 +444,9 @@ void daNpc_Co1_c::checkOrder() {
         if (dComIfGp_evmng_startCheck(mEventIdTable[mEventIdx])) {
             switch (mEventIdx) {
                 case 1:
+#if VERSION > VERSION_DEMO
                     fopAcM_OffStatus(this, fopAcStts_UNK4000_e);
+#endif
                     break;
                 case 2:
                     mLookBackState = 0;
@@ -493,8 +496,13 @@ void daNpc_Co1_c::set_target(int i_param1) {
             cXyz pos = dNpc_playerEyePos(-20.0f);
             f32 distance = fopAcM_searchActorDistance(this, dComIfGp_getPlayer(0));
             s16 angle = fopAcM_searchActorAngleY(this, dComIfGp_getPlayer(0));
+#if VERSION == VERSION_DEMO
+            angle -= 0x2000;
+            mDoMtx_stack_c::transS(current.pos.x, pos.y, current.pos.z);
+#else
             mDoMtx_stack_c::transS(current.pos.x, pos.y, current.pos.z);
             angle -= 0x2000;
+#endif
             mDoMtx_stack_c::YrotM(angle);
             pos.set(0.0f, 0.0f, distance);
             mDoMtx_stack_c::multVec(&pos, &mLookAtPos);
@@ -789,7 +797,7 @@ void daNpc_Co1_c::endEvent() {
 
 /* 00001D90-00001DC8       .text isEventEntry__11daNpc_Co1_cFv */
 BOOL daNpc_Co1_c::isEventEntry() {
-    dComIfGp_evmng_getMyStaffId(mEventCut.getActorName());
+    return dComIfGp_evmng_getMyStaffId(mEventCut.getActorName());
 }
 
 /* 00001DC8-00001EC0       .text event_proc__11daNpc_Co1_cFi */
@@ -1161,7 +1169,7 @@ BOOL daNpc_Co1_c::_execute() {
     checkOrder();
     if (!demo()) {
         s32 staffIdx = -1;
-        if (dComIfGp_event_runCheck() && !eventInfo.checkCommandTalk()) {
+        if (dComIfGp_event_runCheck() && eventInfo.checkCommandTalk() == 0) {
             staffIdx = isEventEntry();
         }
         if (staffIdx >= 0) {
@@ -1189,11 +1197,17 @@ BOOL daNpc_Co1_c::_execute() {
 BOOL daNpc_Co1_c::_delete() {
     dComIfG_resDelete(&mPhase, "Co");
     dKy_plight_cut((LIGHT_INFLUENCE*)&mPearlLight);
-    if (heap != NULL) {
+#if VERSION > VERSION_DEMO
+    if (heap != NULL)
+#endif
+    {
         if (mpMorf != NULL) {
             mpMorf->stopZelAnime();
         }
     }
+#if VERSION == VERSION_DEMO
+    l_HIO.removeHIO();
+#endif
     return TRUE;
 }
 
@@ -1214,6 +1228,10 @@ cPhs_State daNpc_Co1_c::_create() {
     if (!charDecide(tmp)) {
         return cPhs_ERROR_e;
     }
+#if VERSION == VERSION_DEMO
+    l_HIO.entryHIO("コモリ");
+    fopAcM_ct(this, daNpc_Co1_c);
+#endif
     if (!fopAcM_entrySolidHeap(this, CheckCreateHeap, a_size_tbl[mType])) {
         return cPhs_ERROR_e;
     }
@@ -1230,7 +1248,7 @@ cPhs_State daNpc_Co1_c::_create() {
 /* 00003150-000033C0       .text create_Anm__11daNpc_Co1_cFv */
 J3DModelData* daNpc_Co1_c::create_Anm() {
     J3DModelData* a_mdl_dat = (J3DModelData*)dComIfG_getObjectIDRes("Co", dRes_ID_CO_BDL_CO_e);
-    JUT_ASSERT(0x81F, a_mdl_dat != NULL);
+    JUT_ASSERT(DEMO_SELECT(0x81C, 0x81F), a_mdl_dat != NULL);
     mpMorf = new mDoExt_McaMorf(
         a_mdl_dat,
         NULL,
@@ -1253,18 +1271,18 @@ J3DModelData* daNpc_Co1_c::create_Anm() {
     }
 
     m_hed_jnt_num = a_mdl_dat->getJointName()->getIndex("head");
-    JUT_ASSERT(0x833, m_hed_jnt_num >= 0);
+    JUT_ASSERT(DEMO_SELECT(0x830, 0x833), m_hed_jnt_num >= 0);
     m_bbone_jnt_num = a_mdl_dat->getJointName()->getIndex("backbone");
-    JUT_ASSERT(0x836, m_bbone_jnt_num >= 0);
+    JUT_ASSERT(DEMO_SELECT(0x833, 0x836), m_bbone_jnt_num >= 0);
     m_hnd_R_jnt_num = a_mdl_dat->getJointName()->getIndex("handR");
-    JUT_ASSERT(0x839, m_hnd_R_jnt_num >= 0);
+    JUT_ASSERT(DEMO_SELECT(0x836, 0x839), m_hnd_R_jnt_num >= 0);
     return a_mdl_dat;
 }
 
 /* 000033C0-00003578       .text create_prl_Anm__11daNpc_Co1_cFv */
 J3DModelData* daNpc_Co1_c::create_prl_Anm() {
     J3DModelData* a_mdl_dat = (J3DModelData*)dComIfG_getObjectIDRes("Co", dRes_ID_CO_BDL_CO_PEAL_e);
-    JUT_ASSERT(0x848, a_mdl_dat != NULL);
+    JUT_ASSERT(DEMO_SELECT(0x845, 0x848), a_mdl_dat != NULL);
     mpPearlMorf = new mDoExt_McaMorf(
         a_mdl_dat,
         NULL,
@@ -1287,7 +1305,7 @@ J3DModelData* daNpc_Co1_c::create_prl_Anm() {
     }
 
     m_prl_jnt_num = a_mdl_dat->getJointName()->getIndex("co_pearl");
-    JUT_ASSERT(0x85C, m_prl_jnt_num >= 0);
+    JUT_ASSERT(DEMO_SELECT(0x859, 0x85C), m_prl_jnt_num >= 0);
     return a_mdl_dat;
 }
 
@@ -1296,7 +1314,7 @@ bool daNpc_Co1_c::create_itm_Mdl() {
     mpItemModel = NULL;
     J3DModelData* a_mdl_dat;
     a_mdl_dat = (J3DModelData*)dComIfG_getObjectIDRes("Co", dRes_ID_CO_BDL_CO_LETTER_e);
-    JUT_ASSERT(0x86E, a_mdl_dat != NULL);
+    JUT_ASSERT(DEMO_SELECT(0x86B, 0x86E), a_mdl_dat != NULL);
     mpItemModel = mDoExt_J3DModel__create(a_mdl_dat, 0x80000, 0x11000002);
     return true;
 }
