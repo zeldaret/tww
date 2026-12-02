@@ -137,7 +137,7 @@ bool daNpc_Co1_c::createInit() {
 }
 
 /* 00000588-000008E4       .text setMtx__11daNpc_Co1_cFb */
-void daNpc_Co1_c::setMtx(bool i_param1) {
+void daNpc_Co1_c::setMtx(bool i_setEyePos) {
     if (!mbInDemo) {
         plyTexPttrnAnm();
         mbMorfAnimStopped = mpMorf->play(&eyePos, 0, 0);
@@ -187,7 +187,7 @@ void daNpc_Co1_c::setMtx(bool i_param1) {
 
     f32 range = cLib_minLimit(l_HIO.mPearlLightMax - l_HIO.mPearlLightMin, 0.0f);
     mPearlLight.mPower = cLib_minLimit(l_HIO.mPearlLightMin + range * mPearlPulse, 0.001f);
-    setAttention(i_param1);
+    setAttention(i_setEyePos);
 }
 
 /* 000008E4-000008F8       .text anmNum_toResID__11daNpc_Co1_cFi */
@@ -267,9 +267,9 @@ void daNpc_Co1_c::plyTexPttrnAnm() {
 }
 
 /* 00000C44-00000C80       .text setAnm_tex__11daNpc_Co1_cFSc */
-void daNpc_Co1_c::setAnm_tex(s8 i_param1) {
-    if (mBtpNum != i_param1) {
-        mBtpNum = i_param1;
+void daNpc_Co1_c::setAnm_tex(s8 i_btpNum) {
+    if (mBtpNum != i_btpNum) {
+        mBtpNum = i_btpNum;
         iniTexPttrnAnm(true);
     }
 }
@@ -326,12 +326,12 @@ void daNpc_Co1_c::control_anmTag() {
 }
 
 /* 00000E58-00000EF8       .text chg_anmAtr__11daNpc_Co1_cFUc */
-void daNpc_Co1_c::chg_anmAtr(u8 i_param1) {
-    if (i_param1 >= 14 || i_param1 == mAnmAtr) {
+void daNpc_Co1_c::chg_anmAtr(u8 i_anmAtr) {
+    if (i_anmAtr >= 14 || i_anmAtr == mAnmAtr) {
         return;
     }
     mLookBackState = 1;
-    switch (i_param1) {
+    switch (i_anmAtr) {
         case 3:
         case 4:
         case 5:
@@ -343,7 +343,7 @@ void daNpc_Co1_c::chg_anmAtr(u8 i_param1) {
             set_target(1);
             break;
     }
-    mAnmAtr = i_param1;
+    mAnmAtr = i_anmAtr;
     setAnm_ATR(1);
 }
 
@@ -386,21 +386,21 @@ void daNpc_Co1_c::control_anmAtr() {
 }
 
 /* 00000FF4-0000105C       .text setAnm_ATR__11daNpc_Co1_cFi */
-void daNpc_Co1_c::setAnm_ATR(int i_param1) {
+void daNpc_Co1_c::setAnm_ATR(int i_setTex) {
     static anm_prm_c a_anm_prm_tbl[] = {
         { 0, 0, 8.0f, 1.0f, 2 }, { 1, 4, 8.0f, 1.0f, 2 }, { 3, 5, 8.0f, 1.0f, 0 }, { 8, 0, 8.0f, 1.0f, 0 },   { 5, 0, 8.0f, 1.0f, 2 },
         { 6, 3, 8.0f, 1.0f, 2 }, { 7, 4, 8.0f, 1.0f, 2 }, { 2, 6, 8.0f, 1.0f, 0 }, { 10, 6, 8.0f, -1.0f, 0 }, { 9, 5, 8.0f, -1.0f, 0 },
         { 4, 4, 8.0f, 1.0f, 2 }, { 5, 4, 8.0f, 1.0f, 2 }, { 5, 0, 8.0f, 1.0f, 2 }, { 6, 3, 8.0f, 1.0f, 2 },
     };
-    if (i_param1) {
+    if (i_setTex) {
         setAnm_tex(a_anm_prm_tbl[mAnmAtr].btpNum);
     }
     setAnm_anm(&a_anm_prm_tbl[mAnmAtr]);
 }
 
 /* 0000105C-00001120       .text anmAtr__11daNpc_Co1_cFUs */
-void daNpc_Co1_c::anmAtr(u16 i_param1) {
-    switch (i_param1) {
+void daNpc_Co1_c::anmAtr(u16 i_atr) {
+    switch (i_atr) {
         case 0x6:
             {
                 if (field_0x863 == 0) {
@@ -487,8 +487,8 @@ void daNpc_Co1_c::setCollision_SP_() {
 }
 
 /* 000013AC-000014B8       .text set_target__11daNpc_Co1_cFi */
-void daNpc_Co1_c::set_target(int i_param1) {
-    switch (i_param1) {
+void daNpc_Co1_c::set_target(int i_mode) {
+    switch (i_mode) {
         case 0:
             mLookBackState = 0;
             break;
@@ -696,8 +696,8 @@ void daNpc_Co1_c::eInit_RED_LTR_() {
 }
 
 /* 00001AC4-00001B50       .text event_actionInit__11daNpc_Co1_cFi */
-void daNpc_Co1_c::event_actionInit(int i_param1) {
-    int* actNo = dComIfGp_evmng_getMyIntegerP(i_param1, "ActNo");
+void daNpc_Co1_c::event_actionInit(int i_staffIdx) {
+    int* actNo = dComIfGp_evmng_getMyIntegerP(i_staffIdx, "ActNo");
     if (actNo != NULL) {
         mActNo = *actNo;
         switch (mActNo) {
@@ -825,15 +825,15 @@ void daNpc_Co1_c::event_proc(int i_staffIdx) {
 }
 
 /* 00001EC0-00001F6C       .text set_action__11daNpc_Co1_cFM11daNpc_Co1_cFPCvPvPv_iPv */
-BOOL daNpc_Co1_c::set_action(ActionFunc i_action, void* i_param2) {
+BOOL daNpc_Co1_c::set_action(ActionFunc i_action, void* i_data) {
     if (mCurrActionFunc != i_action) {
         if (mCurrActionFunc) {
             mActionPhase = 9;
-            (this->*mCurrActionFunc)(i_param2);
+            (this->*mCurrActionFunc)(i_data);
         }
         mCurrActionFunc = i_action;
         mActionPhase = 0;
-        (this->*mCurrActionFunc)(i_param2);
+        (this->*mCurrActionFunc)(i_data);
     }
     return TRUE;
 }
