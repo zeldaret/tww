@@ -31,7 +31,7 @@ public:
     /* 0x1A */ s16 mMinBackboneY;
     /* 0x1C */ s16 mMaxTurnStep;
     /* 0x1E */ s16 mCalcAngleTarget;
-    /* 0x20 */ f32 field_0x20;
+    /* 0x20 */ f32 mAttPosOffsetY;
     /* 0x24 */ u16 field_0x24;
     /* 0x26 */ csXyz mPearlColor;
     /* 0x2C */ f32 mPearlLightMax;
@@ -41,11 +41,6 @@ public:
 }; // Size: 0x38
 
 static daNpc_Co1_HIO_c l_HIO;
-static char* l_evn_tbl[] = {
-    "Prl_Flw",
-    "Contact",
-    "Red_Ltr",
-};
 
 /* 000000EC-00000150       .text __ct__15daNpc_Co1_HIO_cFv */
 daNpc_Co1_HIO_c::daNpc_Co1_HIO_c() {
@@ -55,6 +50,12 @@ daNpc_Co1_HIO_c::daNpc_Co1_HIO_c() {
     field_0x04 = -1;
     field_0x08 = -1;
 }
+
+static char* l_evn_tbl[] = {
+    "Prl_Flw",
+    "Contact",
+    "Red_Ltr",
+};
 
 /* 00000198-000001E4       .text nodeCallBack_Co1__FP7J3DNodei */
 static BOOL nodeCallBack_Co1(J3DNode* i_node, int i_calcTiming) {
@@ -135,12 +136,12 @@ bool daNpc_Co1_c::createInit() {
 
 /* 00000588-000008E4       .text setMtx__11daNpc_Co1_cFb */
 void daNpc_Co1_c::setMtx(bool i_param1) {
-    if (mbInDemo == 0) {
+    if (!mbInDemo) {
         plyTexPttrnAnm();
         mbMorfAnimStopped = mpMorf->play(&eyePos, 0, 0);
         mpPearlMorf->setFrame(mpMorf->getFrame());
         if (mpMorf->getFrame() < mFrame) {
-            mbMorfAnimStopped = true;
+            mbMorfAnimStopped = 1;
         }
         mFrame = mpMorf->getFrame();
         mObjAcch.CrrPos(*dComIfG_Bgsp());
@@ -284,7 +285,7 @@ BOOL daNpc_Co1_c::setAnm_anm(daNpc_Co1_c::anm_prm_c* i_anmPrmP) {
     dNpc_setAnmIDRes(mpPearlMorf, i_anmPrmP->loopMode, 0.0f, 0.0f, prlResID, -1, "Co");
     mFrame = 0.0f;
     field_0x809 = 0;
-    mbMorfAnimStopped = false;
+    mbMorfAnimStopped = 0;
     return TRUE;
 }
 
@@ -619,7 +620,7 @@ u32 daNpc_Co1_c::getMsg_CO1_0() {
     if (mItemNo != dItemNo_NONE_e) {
         return 0x183B;
     }
-    if (field_0x80A) {
+    if (mbGotLetter) {
         return 0x183E;
     }
     if (dNpc_chkLetterPassed()) {
@@ -657,7 +658,7 @@ void daNpc_Co1_c::setAttention(bool i_setEyePos) {
         cXyz vec(0.0f, 60.0f, -50.0f);
         mDoMtx_stack_c::multVec(&vec, &attention_info.position);
     } else {
-        f32 offset = l_HIO.field_0x20;
+        f32 offset = l_HIO.mAttPosOffsetY;
         attention_info.position.set(current.pos.x, current.pos.y + offset, current.pos.z);
     }
     if (!mbSetEyePos && !i_setEyePos) {
@@ -720,7 +721,7 @@ bool daNpc_Co1_c::eMove_RED_LTR_() {
                 setAnm_NUM(4, 1);
                 break;
             case 4:
-                field_0x85E = 7;
+                mPrevStatus = 7;
                 setStt(2);
                 ret = true;
                 break;
@@ -854,7 +855,7 @@ BOOL daNpc_Co1_c::wait_1() {
     }
     if (mbTalking) {
         if (chk_talk()) {
-            field_0x85E = 4;
+            mPrevStatus = 4;
             setStt(3);
         }
         return TRUE;
@@ -868,16 +869,16 @@ BOOL daNpc_Co1_c::wait_2() {
     if (mbTalking) {
         if (chk_talk()) {
             if (dNpc_chkLetterPassed()) {
-                field_0x85E = 7;
+                mPrevStatus = 7;
             } else {
-                field_0x85E = 4;
+                mPrevStatus = 4;
             }
             setStt(2);
         }
         return TRUE;
     }
     mTalkOrder = 2;
-    if (field_0x81C) {
+    if (mbAttention) {
         mTimer = 0x3C;
     }
     if (cLib_calcTimer(&mTimer)) {
@@ -891,7 +892,7 @@ BOOL daNpc_Co1_c::wait_2() {
 /* 00002114-00002150       .text wakeup__11daNpc_Co1_cFv */
 BOOL daNpc_Co1_c::wakeup() {
     if (mbMorfAnimStopped) {
-        field_0x85E = 4;
+        mPrevStatus = 4;
         setStt(2);
     }
     return TRUE;
@@ -904,10 +905,10 @@ BOOL daNpc_Co1_c::talk_1() {
         return TRUE;
     }
     u8 letter_passed = dNpc_chkLetterPassed();
-    if (letter_passed && !field_0x80A && !dComIfGs_isEventBit(dSv_event_flag_c::UNK_0F04)) {
+    if (letter_passed && !mbGotLetter && !dComIfGs_isEventBit(dSv_event_flag_c::UNK_0F04)) {
         if (mTalkOrder != 3) {
             mItemNo = dItemNo_NONE_e;
-            mbTalking = 0;
+            mbTalking = false;
             endEvent();
             mTalkOrder = 3;
         }
@@ -925,7 +926,7 @@ BOOL daNpc_Co1_c::talk_1() {
                         dComIfGs_onEventBit(dSv_event_flag_c::UNK_0F04);
                         break;
                     case 0x1840:
-                        field_0x80A = 0;
+                        mbGotLetter = 0;
                         break;
                 }
                 if (mItemNo == dItemNo_FATHER_LETTER_e) {
@@ -933,10 +934,10 @@ BOOL daNpc_Co1_c::talk_1() {
                     dComIfGp_evmng_CancelPresent();
                     dComIfGs_setReserveItemEmpty();
                     endEvent();
-                    field_0x80A = 1;
+                    mbGotLetter = 1;
                 } else {
-                    setStt(field_0x85E);
-                    if (field_0x85E != 7) {
+                    setStt(mPrevStatus);
+                    if (mPrevStatus != 7) {
                         mbTalking = false;
                         endEvent();
                     }
@@ -973,7 +974,7 @@ BOOL daNpc_Co1_c::toru_1() {
 /* 000023BC-000023F8       .text read_1__11daNpc_Co1_cFv */
 BOOL daNpc_Co1_c::read_1() {
     if (mbMorfAnimStopped) {
-        field_0x85E = 7;
+        mPrevStatus = 7;
         setStt(2);
     }
     return FALSE;
@@ -1009,7 +1010,7 @@ BOOL daNpc_Co1_c::wait_action1(void*) {
         case 1:
         case 2:
         case 3:
-            field_0x81C = chkAttention();
+            mbAttention = chkAttention();
             switch (mStatus) {
                 case 1:
                     mbSetEyePos = wait_1();
@@ -1160,7 +1161,7 @@ BOOL daNpc_Co1_c::_execute() {
     checkOrder();
     if (!demo()) {
         s32 staffIdx = -1;
-        if (dComIfGp_event_runCheck() && eventInfo.checkCommandTalk() == 0) {
+        if (dComIfGp_event_runCheck() && !eventInfo.checkCommandTalk()) {
             staffIdx = isEventEntry();
         }
         if (staffIdx >= 0) {

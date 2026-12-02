@@ -128,7 +128,7 @@ public:
     /* 0x806 */ u8 field_0x806[0x808 - 0x806];
     /* 0x808 */ s8 mbMorfAnimStopped;
     /* 0x809 */ u8 field_0x809;
-    /* 0x80A */ s8 field_0x80A;
+    /* 0x80A */ s8 mbGotLetter;
     /* 0x80B */ u8 mItemNo;
     /* 0x80C */ u8 field_0x80C[0x80D - 0x80C];
     /* 0x80D */ u8 field_0x80D;
@@ -142,7 +142,7 @@ public:
     /* 0x815 */ bool mbRanExecute;
     /* 0x816 */ u8 field_0x816[0x818 - 0x816];
     /* 0x818 */ int mbSetEyePos;
-    /* 0x81C */ u8 field_0x81C;
+    /* 0x81C */ u8 mbAttention;
     /* 0x81D */ bool mbTalking;
     /* 0x81E */ bool mHeadOnlyFollow;
     /* 0x81F */ bool mbInDemo;
@@ -160,7 +160,7 @@ public:
     /* 0x85A */ u8 field_0x85A[0x85C - 0x85A];
     /* 0x85C */ s8 mTalkOrder;
     /* 0x85D */ s8 mStatus;
-    /* 0x85E */ s8 field_0x85E;
+    /* 0x85E */ s8 mPrevStatus;
     /* 0x85F */ s8 mLookBackState;
     /* 0x860 */ s8 mType;
     /* 0x861 */ s8 mSpecificType;
