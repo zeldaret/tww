@@ -459,7 +459,7 @@ const cDyl_DynamicName_t DynamicNameTable[] = {
     {fpcNm_ARROW_LIGHTEFF_e, "d_a_arrow_lighteff"},
     {fpcNm_Obj_Timer_e,      "d_a_obj_timer"},
 
-    {0xFFFF, NULL},
+    {-1, NULL},
 };
 
 /* 800227A0-800229E0       .text cCc_Init__Fv */

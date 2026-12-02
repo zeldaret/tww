@@ -2821,7 +2821,7 @@ void mDoExt_ArrowPacket::draw() {
 
     sp18 = mEnd - mStart;
     MtxTrans(mStart.x, mStart.y, mStart.z, 0);
-    cMtx_YrotM(*calc_mtx, sp18.atan2sX_Z());
+    cMtx_YrotM(*calc_mtx, cM_atan2s(sp18.x, sp18.z));
     cMtx_XrotM(*calc_mtx, cM_atan2s(JMAFastSqrt(SQUARE(sp18.x) + SQUARE(sp18.z)), sp18.y));
     cMtx_concat(j3dSys.getViewMtx(), *calc_mtx, sp28);
 
