@@ -21,7 +21,15 @@ public:
     /* 0x04 */ s8 field_0x04;
     /* 0x05 */ u8 field_0x05[0x08 - 0x05];
     /* 0x08 */ s32 field_0x08;
-    /* 0x0C */ u8 field_0x0C[0x1E - 0x0C];
+    /* 0x0C */ s16 mMaxHeadX;
+    /* 0x0E */ s16 mMaxHeadY;
+    /* 0x10 */ s16 mMinHeadX;
+    /* 0x12 */ s16 mMinHeadY;
+    /* 0x14 */ s16 mMaxBackboneX;
+    /* 0x16 */ s16 mMaxBackboneY;
+    /* 0x18 */ s16 mMinBackboneX;
+    /* 0x1A */ s16 mMinBackboneY;
+    /* 0x1C */ s16 mMaxTurnStep;
     /* 0x1E */ s16 mCalcAngleTarget;
     /* 0x20 */ f32 field_0x20;
     /* 0x24 */ u16 field_0x24;
@@ -43,7 +51,7 @@ static char* l_evn_tbl[] = {
 daNpc_Co1_HIO_c::daNpc_Co1_HIO_c() {
     static u32 a_prm_tbl[] = { 0x20002328, 0xE000DCD8, 0x00000000, 0x00000000, 0x04000400, 0x42B60000,
                                0x000000FF, 0x00960000, 0x42200000, 0x41A00000, 0x02000040 };
-    memcpy(&field_0x0C, a_prm_tbl, 0x2C);
+    memcpy(&mMaxHeadX, a_prm_tbl, 0x2C);
     field_0x04 = -1;
     field_0x08 = -1;
 }
@@ -1128,7 +1136,52 @@ BOOL daNpc_Co1_c::_draw() {
 
 /* 0000295C-00002B08       .text _execute__11daNpc_Co1_cFv */
 BOOL daNpc_Co1_c::_execute() {
-    /* Nonmatching */
+    if (!mbRanExecute) {
+        mInitialPos = current.pos;
+        mInitialAngle = current.angle;
+        mbRanExecute = true;
+    }
+    m_jnt.setParam(
+        l_HIO.mMaxBackboneX,
+        l_HIO.mMaxBackboneY,
+        l_HIO.mMinBackboneX,
+        l_HIO.mMinBackboneY,
+        l_HIO.mMaxHeadX,
+        l_HIO.mMaxHeadY,
+        l_HIO.mMinHeadX,
+        l_HIO.mMinHeadY,
+        l_HIO.mMaxTurnStep
+    );
+    if (field_0x80D && demoActorID == 0) {
+        return TRUE;
+    }
+    field_0x810 = 0;
+    field_0x80D = 0;
+    checkOrder();
+    if (!demo()) {
+        s32 staffIdx = -1;
+        if (dComIfGp_event_runCheck() && eventInfo.checkCommandTalk() == 0) {
+            staffIdx = isEventEntry();
+        }
+        if (staffIdx >= 0) {
+            event_proc(staffIdx);
+        } else {
+            (this->*mCurrActionFunc)(NULL);
+        }
+        if (!field_0x810) {
+            fopAcM_posMoveF(this, mStts.GetCCMoveP());
+        }
+
+        if (!mbSetShapeAngle) {
+            shape_angle = current.angle;
+        }
+    }
+    eventOrder();
+    setMtx(false);
+    if (!mbInDemo) {
+        setCollision_SP_();
+    }
+    return TRUE;
 }
 
 /* 00002B08-00002B6C       .text _delete__11daNpc_Co1_cFv */
