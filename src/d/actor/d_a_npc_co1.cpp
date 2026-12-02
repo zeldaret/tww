@@ -6,6 +6,7 @@
 #include "d/dolzel_rel.h" // IWYU pragma: keep
 #include "d/actor/d_a_npc_co1.h"
 #include "res/Object/Co.h"
+#include "d/d_snap.h"
 
 class daNpc_Co1_HIO_c : public mDoHIO_entry_c {
 public:
@@ -28,7 +29,7 @@ public:
     /* 0x2C */ f32 mPearlLightMax;
     /* 0x30 */ f32 mPearlLightMin;
     /* 0x34 */ s16 mPearlLightStep;
-    /* 0x36 */ u16 mPearlAlpha;
+    /* 0x36 */ s16 mPearlAlpha;
 }; // Size: 0x38
 
 static daNpc_Co1_HIO_c l_HIO;
@@ -137,13 +138,13 @@ void daNpc_Co1_c::setMtx(bool i_param1) {
         mObjAcch.CrrPos(*dComIfG_Bgsp());
         switch (mAnmNum) {
             case 8:
-                field_0x813 = mpMorf->getFrame() >= 15.0f;
+                mbDrawItem = mpMorf->getFrame() >= 15.0f;
                 break;
             case 4:
-                field_0x813 = 1;
+                mbDrawItem = 1;
                 break;
             default:
-                field_0x813 = 0;
+                mbDrawItem = 0;
                 break;
         }
     }
@@ -159,7 +160,7 @@ void daNpc_Co1_c::setMtx(bool i_param1) {
     mpPearlMorf->getModel()->setBaseTRMtx(mDoMtx_stack_c::get());
     mpPearlMorf->calc();
 
-    if (field_0x813) {
+    if (mbDrawItem) {
         mDoMtx_stack_c::copy(mpMorf->getModel()->getAnmMtx(m_hnd_R_jnt_num));
         mpItemModel->setBaseTRMtx(mDoMtx_stack_c::get());
         mpItemModel->calc();
@@ -208,9 +209,9 @@ u32 daNpc_Co1_c::btpNum_toResID(int i_idx) {
 bool daNpc_Co1_c::setBtp(bool i_modify, int i_btpNum) {
     J3DModelData* model_data = mpMorf->getModel()->getModelData();
     int resID = btpNum_toResID(i_btpNum);
-    field_0x6FC = reinterpret_cast<J3DAnmTexPattern*>(dComIfG_getObjectIDRes("Co", resID));
-    JUT_ASSERT(0x1CE, field_0x6FC != NULL);
-    int initVal = field_0x700.init(model_data, field_0x6FC, 1, 2, 1.0f, 0, -1, i_modify, 0);
+    m_hed_tex_pttrn = reinterpret_cast<J3DAnmTexPattern*>(dComIfG_getObjectIDRes("Co", resID));
+    JUT_ASSERT(0x1CE, m_hed_tex_pttrn != NULL);
+    int initVal = mBtpAnim.init(model_data, m_hed_tex_pttrn, 1, 2, 1.0f, 0, -1, i_modify, 0);
     bool o_retval = initVal == 1;
     if (o_retval) {
         mBlinkFrame = 0;
@@ -224,9 +225,9 @@ bool daNpc_Co1_c::setBtk(bool i_modify) {
     J3DModelData* model_data = mpPearlMorf->getModel()->getModelData();
     m_prl_btk = (J3DAnmTextureSRTKey*)dComIfG_getObjectIDRes("Co", dRes_ID_CO_BTK_CO_PEAL_e);
     JUT_ASSERT(0x1EA, m_prl_btk != NULL);
-    bool ret = field_0x6DC.init(model_data, m_prl_btk, 1, 2, 1.0f, 0, -1, i_modify, 0) == TRUE;
+    bool ret = mPearlBtkAnm.init(model_data, m_prl_btk, 1, 2, 1.0f, 0, -1, i_modify, 0) == TRUE;
     if (ret) {
-        field_0x6F0 = 0;
+        mPearlBtkFrame = 0;
     }
     return ret;
 }
@@ -238,15 +239,15 @@ bool daNpc_Co1_c::iniTexPttrnAnm(bool i_modify) {
 
 /* 00000B58-00000C44       .text plyTexPttrnAnm__11daNpc_Co1_cFv */
 void daNpc_Co1_c::plyTexPttrnAnm() {
-    field_0x6F0++;
-    if (field_0x6F0 >= m_prl_btk->getFrameMax()) {
-        field_0x6F0 = 0;
+    mPearlBtkFrame++;
+    if (mPearlBtkFrame >= m_prl_btk->getFrameMax()) {
+        mPearlBtkFrame = 0;
     }
     if (mBtpNum == 6 || mBtpNum == 5 || !cLib_calcTimer(&mBlinkTimer)) {
         mBlinkFrame++;
-        if (mBlinkFrame >= field_0x6FC->getFrameMax()) {
+        if (mBlinkFrame >= m_hed_tex_pttrn->getFrameMax()) {
             if (mBtpNum == 6 || mBtpNum == 5) {
-                mBlinkFrame = field_0x6FC->getFrameMax();
+                mBlinkFrame = m_hed_tex_pttrn->getFrameMax();
             } else {
                 mBlinkTimer = cM_rndF(60.0f) + 30.0f;
                 mBlinkFrame = 0;
@@ -982,12 +983,84 @@ BOOL daNpc_Co1_c::modoru() {
 
 /* 00002458-000025DC       .text wait_action1__11daNpc_Co1_cFPv */
 BOOL daNpc_Co1_c::wait_action1(void*) {
-    /* Nonmatching */
+    switch (mActionPhase) {
+        case 0:
+            if (dNpc_chkLetterPassed()) {
+                setStt(4);
+            } else {
+                if (!dComIfGs_isEventBit(dSv_event_flag_c::UNK_1810)) {
+                    mTalkOrder = 4;
+                }
+                setStt(1);
+            }
+            mPearlLight.mPos = current.pos;
+            mPearlLight.mPower = 0.0f;
+            dKy_plight_set(&mPearlLight);
+            mActionPhase++;
+            break;
+        case 1:
+        case 2:
+        case 3:
+            field_0x81C = chkAttention();
+            switch (mStatus) {
+                case 1:
+                    mbSetEyePos = wait_1();
+                    break;
+                case 2:
+                    mbSetEyePos = talk_1();
+                    break;
+                case 3:
+                    mbSetEyePos = wakeup();
+                    break;
+                case 4:
+                    mbSetEyePos = wait_2();
+                    break;
+                case 5:
+                    mbSetEyePos = toru_1();
+                    break;
+                case 6:
+                    mbSetEyePos = read_1();
+                    break;
+                case 7:
+                    mbSetEyePos = modoru();
+                    break;
+            }
+            lookBack();
+            break;
+        case 9:
+        default:
+            break;
+    }
+    return TRUE;
 }
 
 /* 000025DC-0000271C       .text demo__11daNpc_Co1_cFv */
 bool daNpc_Co1_c::demo() {
-    /* Nonmatching */
+
+    if (demoActorID == 0) {
+        if (mbInDemo) {
+            mbInDemo = false;
+        }
+    } else {
+        mbInDemo = true;
+        dDemo_actor_c* demo_actor = dComIfGp_demo_getActor(demoActorID);
+        if (m_hed_tex_pttrn) {
+            mBlinkFrame += 1;
+            if (mBlinkFrame >= m_hed_tex_pttrn->getFrameMax()) {
+                mBlinkFrame = m_hed_tex_pttrn->getFrameMax();
+            }
+        }
+        J3DAnmTexPattern* demopattern = demo_actor->getP_BtpData("Co");
+        if (demopattern) {
+            m_hed_tex_pttrn = demopattern;
+            if (mBtpAnim.init(mpMorf->getModel()->getModelData(), m_hed_tex_pttrn, 1, 2, 1.0f, 0, -1, true, FALSE)) {
+                mBtpNum = 7;
+                mBlinkFrame = 0;
+            }
+        }
+        dDemo_setDemoData(this, 0x6A, mpMorf, "Co");
+    }
+    return mbInDemo;
 }
 
 /* 0000271C-000027AC       .text shadowDraw__11daNpc_Co1_cFv */
@@ -1013,7 +1086,44 @@ void daNpc_Co1_c::shadowDraw() {
 
 /* 000027AC-0000295C       .text _draw__11daNpc_Co1_cFv */
 BOOL daNpc_Co1_c::_draw() {
-    /* Nonmatching */
+    J3DModel* model = mpMorf->getModel();
+    J3DModelData* modelData = model->getModelData();
+    J3DModel* pearlModel = mpPearlMorf->getModel();
+    J3DModelData* pearlModelData = pearlModel->getModelData();
+
+    if (field_0x80D || field_0x811) {
+        return TRUE;
+    }
+
+    g_env_light.settingTevStruct(TEV_TYPE_ACTOR, &current.pos, &tevStr);
+    dKy_tevstr_c* tev = &tevStr;
+    u8 alpha = l_HIO.mPearlAlpha;
+    u8 delta = (u8)((255 - alpha) * mPearlPulse);
+    tev->mLightObj.mInfo.mColor.r = delta + alpha;
+
+    g_env_light.setLightTevColorType(model, tev);
+    mBtpAnim.entry(modelData, mBlinkFrame);
+    mpMorf->entryDL();
+    modelData->getMaterialTable().removeTexNoAnimator(mBtpAnim.getBtpAnm());
+
+    g_env_light.setLightTevColorType(pearlModel, &tevStr);
+    mPearlBtkAnm.entry(pearlModelData, mPearlBtkFrame);
+    mpPearlMorf->entryDL();
+    pearlModelData->getMaterialTable().removeTexMtxAnimator(mPearlBtkAnm.getBtkAnm());
+
+    if (mbDrawItem) {
+        g_env_light.setLightTevColorType(mpItemModel, &tevStr);
+        mDoExt_modelEntryDL(mpItemModel);
+    }
+    shadowDraw();
+    dSnap_RegistFig(DSNAP_TYPE_NPC_AC1, this, 1.0f, 1.0f, 1.0f);
+
+    // Debug:
+    (GXColor){ 0xFF, 0x00, 0x00, 0x80 };
+    (GXColor){ 0x00, 0x00, 0xFF, 0x80 };
+    (GXColor){ 0x00, 0xFF, 0x00, 0x80 };
+
+    return TRUE;
 }
 
 /* 0000295C-00002B08       .text _execute__11daNpc_Co1_cFv */

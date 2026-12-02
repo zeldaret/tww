@@ -93,13 +93,13 @@ public:
     /* 0x6D4 */ J3DAnmTextureSRTKey* m_prl_btk;
     /* 0x6D8 */ s8 m_prl_jnt_num;
     /* 0x6D9 */ u8 field_0x6D9[0x6DC - 0x6D9];
-    /* 0x6DC */ mDoExt_btkAnm field_0x6DC;
-    /* 0x6F0 */ u8 field_0x6F0;
+    /* 0x6DC */ mDoExt_btkAnm mPearlBtkAnm;
+    /* 0x6F0 */ u8 mPearlBtkFrame;
     /* 0x6F1 */ u8 field_0x6F1[0x6F4 - 0x6F1];
     /* 0x6F4 */ J3DModel* mpItemModel;
     /* 0x6F8 */ u32 mShadowID;
-    /* 0x6FC */ J3DAnmTexPattern* field_0x6FC;
-    /* 0x700 */ mDoExt_btpAnm field_0x700;
+    /* 0x6FC */ J3DAnmTexPattern* m_hed_tex_pttrn;
+    /* 0x700 */ mDoExt_btpAnm mBtpAnim;
     /* 0x714 */ u8 mBlinkFrame;
     /* 0x715 */ u8 field_0x715[0x716 - 0x715];
     /* 0x716 */ s16 mBlinkTimer;
@@ -137,7 +137,7 @@ public:
     /* 0x810 */ u8 field_0x810;
     /* 0x811 */ u8 field_0x811;
     /* 0x812 */ u8 field_0x812[0x813 - 0x812];
-    /* 0x813 */ u8 field_0x813;
+    /* 0x813 */ u8 mbDrawItem;
     /* 0x814 */ u8 field_0x814[0x815 - 0x814];
     /* 0x815 */ u8 field_0x815;
     /* 0x816 */ u8 field_0x816[0x818 - 0x816];
@@ -145,7 +145,7 @@ public:
     /* 0x81C */ u8 field_0x81C;
     /* 0x81D */ bool mbTalking;
     /* 0x81E */ bool mHeadOnlyFollow;
-    /* 0x81F */ u8 mbInDemo;
+    /* 0x81F */ bool mbInDemo;
     /* 0x820 */ LIGHT_INFLUENCE mPearlLight;
     /* 0x840 */ cXyz mPearlPos;
     /* 0x84C */ f32 mPearlPulse;
@@ -164,7 +164,7 @@ public:
     /* 0x85F */ s8 mLookBackState;
     /* 0x860 */ u8 field_0x860;
     /* 0x861 */ s8 mSpecificType;
-    /* 0x862 */ u8 mActionPhase;
+    /* 0x862 */ s8 mActionPhase;
     /* 0x863 */ s8 field_0x863;
 }; // Size: 0x864
 
