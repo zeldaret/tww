@@ -18,7 +18,7 @@ ALIGN_DECL(32, u8 DvdErr_stack[0x1000]);
 static OSAlarm Alarm;
 bool mDoDvdErr_initialized;
 
-void mDoDvdErr_Watch(void*);
+void* mDoDvdErr_Watch(void*);
 void AlarmHandler(OSAlarm*, OSContext*);
 
 /* 80018BE0-80018CA0       .text mDoDvdErr_ThdInit__Fv */
@@ -28,7 +28,7 @@ void mDoDvdErr_ThdInit() {
         OSThread* curThread = OSGetCurrentThread();
         OSPriority priority = OSGetThreadPriority(curThread);
 
-        OSCreateThread(&DvdErr_thread, (void*)mDoDvdErr_Watch, NULL, DvdErr_stack + sizeof(DvdErr_stack),
+        OSCreateThread(&DvdErr_thread, mDoDvdErr_Watch, NULL, DvdErr_stack + sizeof(DvdErr_stack),
                        sizeof(DvdErr_stack), priority - 3, 1);
         OSResumeThread(&DvdErr_thread);
         OSCreateAlarm(&Alarm);
@@ -48,7 +48,7 @@ void mDoDvdErr_ThdCleanup() {
 }
 
 /* 80018CE8-80018D44       .text mDoDvdErr_Watch__FPv */
-void mDoDvdErr_Watch(void*) {
+void* mDoDvdErr_Watch(void*) {
 #if VERSION > VERSION_DEMO
     {
         JKRThread thread(OSGetCurrentThread(), 0);
@@ -64,6 +64,8 @@ void mDoDvdErr_Watch(void*) {
         }
         OSSuspendThread(&DvdErr_thread);
     } while (true);
+
+    return NULL;
 }
 
 /* 80018D44-80018D6C       .text AlarmHandler__FP7OSAlarmP9OSContext */
