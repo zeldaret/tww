@@ -94,8 +94,6 @@ public:
     /* 0x1694 */ u32 field_0x1694;
 };  // Size: 0x1698
 
-static int mDoMemCd_main(void*);
-
 extern mDoMemCd_Ctrl_c g_mDoMemCd_control;
 
 inline BOOL mDoMemCd_isCardCommNone() {
