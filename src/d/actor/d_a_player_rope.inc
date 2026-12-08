@@ -90,7 +90,7 @@ int daPy_lk_c::changeRopeEndProc(int param_0) {
 #if VERSION > VERSION_DEMO
 /* 801430D4-80143138       .text checkSpecialRope__9daPy_lk_cFv */
 BOOL daPy_lk_c::checkSpecialRope() {
-    if (!strcmp(dComIfGp_getStartStageName(), "GanonK") && mActorKeepEquip.getActor() == NULL) {
+    if (strcmp(dComIfGp_getStartStageName(), "GanonK") == 0 && mActorKeepEquip.getActor() == NULL) {
         return true;
     } else {
         return false;
@@ -911,10 +911,8 @@ BOOL daPy_lk_c::procRopeHangWait() {
 
 /* 80145B38-80145C3C       .text specialRopeHangUp__9daPy_lk_cFv */
 int daPy_lk_c::specialRopeHangUp() {
-    if (DEMO_SELECT(!strcmp(dComIfGp_getStartStageName(), "GanonK"), checkSpecialRope())) {
-        u32 uVar1 = shape_angle.y >= 0x4000 ? 0 : 1;
-        int iVar2 = abs(uVar1);
-        if (iVar2 != 0) {
+    if (DEMO_SELECT(strcmp(dComIfGp_getStartStageName(), "GanonK") == 0, checkSpecialRope())) {
+        if (abs(shape_angle.y < 0x4000) != 0) { // was this a typo?
             current.pos.z = -15.8f;
             shape_angle.y = 0;
         } else {
