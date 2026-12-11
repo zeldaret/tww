@@ -29,7 +29,7 @@ public:
     void bckResID(int);
     void btpResID(int);
     void setBtp(s8, bool);
-    void init_texPttrnAnm(s8, bool);
+    bool init_texPttrnAnm(s8, bool);
     void play_btp_anm();
     void setAnm_anm(anm_prm_c*);
     void setAnm();
@@ -67,20 +67,20 @@ public:
     BOOL _execute();
     BOOL _delete();
     cPhs_State _create();
-    void bodyCreateHeap();
-    void itemCreateHeap();
-    void hat_CreateHeap();
-    void CreateHeap();
+    BOOL bodyCreateHeap();
+    BOOL itemCreateHeap();
+    BOOL hat_CreateHeap();
+    BOOL CreateHeap();
 
 public:
-    /* 0x6C4 */ request_of_phase_process_class field_0x6C4;
+    /* 0x6C4 */ request_of_phase_process_class mPhs;
     /* 0x6CC */ s8 m_hed_jnt_num;
     /* 0x6CD */ s8 m_bbone_jnt_num;
     /* 0x6CE */ s8 m_nck_jnt_num;
     /* 0x6CF */ u8 field_0x6CF[0x6D0 - 0x6CF];
     /* 0x6D0 */ J3DModel* field_0x6D0;
     /* 0x6D4 */ J3DModel* field_0x6D4;
-    /* 0x6D8 */ char field_0x6D8[4];
+    /* 0x6D8 */ char mArcName[4];
     /* 0x6DC */ u32 field_0x6DC;
     /* 0x6E0 */ mDoExt_btpAnm field_0x6E0;
     /* 0x6F4 */ u8 field_0x6F4;

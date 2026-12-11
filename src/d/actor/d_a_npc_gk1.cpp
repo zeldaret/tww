@@ -5,6 +5,7 @@
 
 #include "d/dolzel_rel.h" // IWYU pragma: keep
 #include "d/actor/d_a_npc_gk1.h"
+#include "res/Object/Gk.h"
 
 class daNpc_Gk1_HIO_c : public mDoHIO_entry_c {
 public:
@@ -111,8 +112,8 @@ void daNpc_Gk1_c::_nodeCB_BackBone(J3DNode* i_node, J3DModel* i_pModel) {
 }
 
 /* 000004EC-0000050C       .text CheckCreateHeap__FP10fopAc_ac_c */
-static BOOL CheckCreateHeap(fopAc_ac_c*) {
-    /* Nonmatching */
+static BOOL CheckCreateHeap(fopAc_ac_c* ac) {
+    return ((daNpc_Gk1_c*)ac)->CreateHeap();
 }
 
 /* 0000050C-0000058C       .text init_GK1_0__11daNpc_Gk1_cFv */
@@ -151,7 +152,7 @@ void daNpc_Gk1_c::setBtp(s8, bool) {
 }
 
 /* 00000A5C-00000A7C       .text init_texPttrnAnm__11daNpc_Gk1_cFScb */
-void daNpc_Gk1_c::init_texPttrnAnm(s8, bool) {
+bool daNpc_Gk1_c::init_texPttrnAnm(s8, bool) {
     /* Nonmatching */
 }
 
@@ -332,7 +333,14 @@ BOOL daNpc_Gk1_c::_execute() {
 
 /* 00002280-000022D4       .text _delete__11daNpc_Gk1_cFv */
 BOOL daNpc_Gk1_c::_delete() {
-    /* Nonmatching */
+    if (DEMO_SELECT(mStateIsComplaete, true)) {
+        dComIfG_resDelete(&mPhs, mArcName);
+
+        if (heap && mpMorf) {
+            mpMorf->stopZelAnime();
+        }
+    }
+    return TRUE;
 }
 
 /* 000022D4-00002520       .text _create__11daNpc_Gk1_cFv */
@@ -341,23 +349,76 @@ cPhs_State daNpc_Gk1_c::_create() {
 }
 
 /* 000027EC-00002AE8       .text bodyCreateHeap__11daNpc_Gk1_cFv */
-void daNpc_Gk1_c::bodyCreateHeap() {
-    /* Nonmatching */
+BOOL daNpc_Gk1_c::bodyCreateHeap() {
+    J3DModelData* a_mdl_dat = (J3DModelData*)dComIfG_getObjectIDRes(mArcName, dRes_ID_GK_BDL_GK_e);
+    JUT_ASSERT(0x611, a_mdl_dat != NULL);
+    mpMorf = new mDoExt_McaMorf(a_mdl_dat, NULL, NULL, NULL, J3DFrameCtrl::EMode_NULL, 1.0f, 0, -1, 1, NULL, 0x80000, 0x11020022);
+
+    if (!mpMorf) {
+        return FALSE;
+    } else if (mpMorf->getModel() == NULL) {
+        mpMorf = NULL;
+        return FALSE;
+    }
+
+    if (!init_texPttrnAnm(0, false)) {
+        mpMorf = NULL;
+        return FALSE;
+    }
+
+    m_hed_jnt_num = a_mdl_dat->getJointName()->getIndex("head");
+    JUT_ASSERT(0x625, m_hed_jnt_num >= 0);
+    m_bbone_jnt_num = a_mdl_dat->getJointName()->getIndex("backbone1");
+    JUT_ASSERT(0x627, m_bbone_jnt_num >= 0);
+    m_nck_jnt_num = a_mdl_dat->getJointName()->getIndex("neck");
+    JUT_ASSERT(0x629, m_nck_jnt_num >= 0);
+
+    mpMorf->getModel()->getModelData()->getJointNodePointer(m_hed_jnt_num)->setCallBack(nodeCB_Head);
+    mpMorf->getModel()->getModelData()->getJointNodePointer(m_bbone_jnt_num)->setCallBack(nodeCB_BackBone);
+    mpMorf->getModel()->getModelData()->getJointNodePointer(m_nck_jnt_num)->setCallBack(nodeCB_Neck);
+    mpMorf->getModel()->setUserArea((uintptr_t)this);
+
+    return TRUE;
 }
 
 /* 00002AE8-00002BA8       .text itemCreateHeap__11daNpc_Gk1_cFv */
-void daNpc_Gk1_c::itemCreateHeap() {
-    /* Nonmatching */
+BOOL daNpc_Gk1_c::itemCreateHeap() {
+    J3DModelData* a_mdl_dat = (J3DModelData*)dComIfG_getObjectIDRes(mArcName, dRes_ID_GK_BDL_GK_HAIR_e);
+    JUT_ASSERT(0x63E, a_mdl_dat != NULL);
+    field_0x6D0 = mDoExt_J3DModel__create(a_mdl_dat, 0x80000, 0x11000022);
+    if (field_0x6D0 == NULL) {
+        return FALSE;
+    }
+    return TRUE;
 }
 
 /* 00002BA8-00002C68       .text hat_CreateHeap__11daNpc_Gk1_cFv */
-void daNpc_Gk1_c::hat_CreateHeap() {
-    /* Nonmatching */
+BOOL daNpc_Gk1_c::hat_CreateHeap() {
+    J3DModelData* a_mdl_dat = (J3DModelData*)dComIfG_getObjectIDRes(mArcName, dRes_ID_GK_BDL_GK_HAT_e);
+    JUT_ASSERT(0x64E, a_mdl_dat != NULL);
+    field_0x6D4 = mDoExt_J3DModel__create(a_mdl_dat, 0x80000, 0x11000022);
+    if (field_0x6D4 == NULL) {
+        return FALSE;
+    }
+    return TRUE;
 }
 
 /* 00002C68-00002D2C       .text CreateHeap__11daNpc_Gk1_cFv */
-void daNpc_Gk1_c::CreateHeap() {
-    /* Nonmatching */
+BOOL daNpc_Gk1_c::CreateHeap() {
+    if (!bodyCreateHeap()) {
+        return FALSE;
+    }
+    if (!itemCreateHeap()) {
+        mpMorf = NULL;
+        return FALSE;
+    }
+    if (!hat_CreateHeap()) {
+        mpMorf = NULL;
+        return FALSE;
+    }
+    mAcchCir.SetWall(30.0f, 90.0f);
+    mObjAcch.Set(fopAcM_GetPosition_p(this), fopAcM_GetOldPosition_p(this), this, 1, &mAcchCir, fopAcM_GetSpeed_p(this));
+    return TRUE;
 }
 
 /* 00002D2C-00002D4C       .text daNpc_Gk1_Create__FP10fopAc_ac_c */
