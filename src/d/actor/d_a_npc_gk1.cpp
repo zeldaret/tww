@@ -68,23 +68,46 @@ void daNpc_Gk1_c::_nodeCB_Head(J3DNode* i_node, J3DModel* i_pModel) {
 }
 
 /* 00000314-00000360       .text nodeCB_Neck__FP7J3DNodei */
-static BOOL nodeCB_Neck(J3DNode*, int) {
-    /* Nonmatching */
+static BOOL nodeCB_Neck(J3DNode* i_node, int i_param) {
+    if (i_param == 0) {
+        daNpc_Gk1_c* actor = (daNpc_Gk1_c*)j3dSys.getModel()->getUserArea();
+        if (actor != NULL) {
+            actor->_nodeCB_Neck(i_node, j3dSys.getModel());
+        }
+    }
+    return TRUE;
 }
 
 /* 00000360-00000400       .text _nodeCB_Neck__11daNpc_Gk1_cFP7J3DNodeP8J3DModel */
-void daNpc_Gk1_c::_nodeCB_Neck(J3DNode*, J3DModel*) {
-    /* Nonmatching */
+void daNpc_Gk1_c::_nodeCB_Neck(J3DNode* i_node, J3DModel* i_pModel) {
+    s32 jointIdx = ((J3DJoint*)(i_node))->getJntNo();
+    mDoMtx_stack_c::copy(i_pModel->getAnmMtx(jointIdx));
+
+    mDoMtx_stack_c::XrotM(m_jnt.getHead_y());
+    mDoMtx_stack_c::ZrotM(-m_jnt.getHead_x());
+    cMtx_copy(mDoMtx_stack_c::get(), J3DSys::mCurrentMtx);
+    i_pModel->setAnmMtx(jointIdx, mDoMtx_stack_c::get());
 }
 
 /* 00000400-0000044C       .text nodeCB_BackBone__FP7J3DNodei */
-static BOOL nodeCB_BackBone(J3DNode*, int) {
-    /* Nonmatching */
+static BOOL nodeCB_BackBone(J3DNode* i_node, int i_param) {
+    if (i_param == 0) {
+        daNpc_Gk1_c* actor = (daNpc_Gk1_c*)j3dSys.getModel()->getUserArea();
+        if (actor != NULL) {
+            actor->_nodeCB_BackBone(i_node, j3dSys.getModel());
+        }
+    }
+    return TRUE;
 }
 
 /* 0000044C-000004EC       .text _nodeCB_BackBone__11daNpc_Gk1_cFP7J3DNodeP8J3DModel */
-void daNpc_Gk1_c::_nodeCB_BackBone(J3DNode*, J3DModel*) {
-    /* Nonmatching */
+void daNpc_Gk1_c::_nodeCB_BackBone(J3DNode* i_node, J3DModel* i_pModel) {
+    s32 jointIdx = ((J3DJoint*)(i_node))->getJntNo();
+    mDoMtx_stack_c::copy(i_pModel->getAnmMtx(jointIdx));
+    mDoMtx_stack_c::XrotM(m_jnt.getBackbone_y());
+    mDoMtx_stack_c::ZrotM(-m_jnt.getBackbone_x());
+    cMtx_copy(mDoMtx_stack_c::get(), J3DSys::mCurrentMtx);
+    i_pModel->setAnmMtx(jointIdx, mDoMtx_stack_c::get());
 }
 
 /* 000004EC-0000050C       .text CheckCreateHeap__FP10fopAc_ac_c */
