@@ -23,7 +23,7 @@ public:
     void _nodeCB_Neck(J3DNode*, J3DModel*);
     void _nodeCB_BackBone(J3DNode*, J3DModel*);
     void init_GK1_0();
-    void createInit();
+    bool createInit();
     void play_animation();
     void setMtx(bool);
     void bckResID(int);
@@ -50,10 +50,10 @@ public:
     void lookBack();
     void chkAttention();
     void setAttention(bool);
-    void decideType(int);
+    bool decideType(int);
     void privateCut(int);
     void endEvent();
-    void isEventEntry();
+    BOOL isEventEntry();
     void event_proc(int);
     void set_action(ActionFunc, void*);
     void setStt(s8);
@@ -61,7 +61,7 @@ public:
     void wait_1();
     void talk_1();
     void wait_action1(void*);
-    void demo();
+    bool demo();
     void shadowDraw();
     BOOL _draw();
     BOOL _execute();
@@ -86,7 +86,7 @@ public:
     /* 0x6F4 */ u8 field_0x6F4;
     /* 0x6F5 */ u8 field_0x6F5[0x6F6 - 0x6F5];
     /* 0x6F6 */ s16 field_0x6F6;
-    /* 0x6F8 */ ActionFunc field_0x6F8;
+    /* 0x6F8 */ ActionFunc mCurrActionFunc;
     /* 0x704 */ u8 field_0x704[0x708 - 0x704];
     /* 0x708 */ fpc_ProcID field_0x708;
     /* 0x70C */ u8 field_0x70C[0x714 - 0x70C];
@@ -115,7 +115,7 @@ public:
     /* 0x79C */ u8 field_0x79C;
     /* 0x79D */ u8 field_0x79D;
     /* 0x79E */ u8 field_0x79E;
-    /* 0x79F */ u8 field_0x79F;
+    /* 0x79F */ bool mStateIsComplete;
     /* 0x7A0 */ u8 field_0x7A0;
     /* 0x7A1 */ u8 field_0x7A1;
     /* 0x7A2 */ u8 field_0x7A2;
