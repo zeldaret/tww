@@ -185,8 +185,25 @@ void daNpc_Gk1_c::play_animation() {
 }
 
 /* 000007C8-00000930       .text setMtx__11daNpc_Gk1_cFb */
-void daNpc_Gk1_c::setMtx(bool) {
-    /* Nonmatching */
+void daNpc_Gk1_c::setMtx(bool i_param1) {
+    mpMorf->getModel()->setBaseScale(scale);
+    mDoMtx_stack_c::transS(current.pos);
+    mDoMtx_stack_c::ZXYrotM(field_0x726);
+    mpMorf->getModel()->setBaseTRMtx(mDoMtx_stack_c::get());
+    mpMorf->calc();
+    if (field_0x6D0 != NULL) {
+        mDoMtx_stack_c::copy(mpMorf->getModel()->getAnmMtx(m_hed_jnt_num));
+        field_0x6D0->setBaseTRMtx(mDoMtx_stack_c::get());
+        field_0x6D0->calc();
+    }
+
+    if (field_0x6D4 != NULL) {
+        mDoMtx_stack_c::copy(mpMorf->getModel()->getAnmMtx(m_hed_jnt_num));
+        field_0x6D4->setBaseTRMtx(mDoMtx_stack_c::get());
+        field_0x6D4->calc();
+    }
+
+    setAttention(i_param1);
 }
 
 /* 00000930-00000944       .text bckResID__11daNpc_Gk1_cFi */
@@ -206,7 +223,7 @@ int daNpc_Gk1_c::btpResID(int i_idx) {
 }
 
 /* 00000958-00000A5C       .text setBtp__11daNpc_Gk1_cFScb */
-bool daNpc_Gk1_c::setBtp(s8 i_idx, bool i_param2) {
+bool daNpc_Gk1_c::setBtp(s8 i_idx, bool i_modify) {
     J3DModel* model = mpMorf->getModel();
     if (i_idx < 0) {
         return false;
@@ -218,57 +235,112 @@ bool daNpc_Gk1_c::setBtp(s8 i_idx, bool i_param2) {
     mBtpAnmFrame = 0;
     field_0x6F6 = 0;
 
-    return mBtpAnm.init(model->getModelData(), a_btp, J3DFrameCtrl::EMode_RESET, 0, 1.0f, 0, -1, i_param2, 0) != 0;
+    return mBtpAnm.init(model->getModelData(), a_btp, J3DFrameCtrl::EMode_RESET, 0, 1.0f, 0, -1, i_modify, 0) != 0;
 }
 
 /* 00000A5C-00000A7C       .text init_texPttrnAnm__11daNpc_Gk1_cFScb */
-bool daNpc_Gk1_c::init_texPttrnAnm(s8, bool) {
-    /* Nonmatching */
+bool daNpc_Gk1_c::init_texPttrnAnm(s8 i_idx, bool i_modify) {
+    return setBtp(i_idx, i_modify);
 }
 
 /* 00000A7C-00000B18       .text play_btp_anm__11daNpc_Gk1_cFv */
 void daNpc_Gk1_c::play_btp_anm() {
-    /* Nonmatching */
+    u16 frame = mBtpAnm.getBtpAnm()->getFrameMax() & 0xff;
+    if (field_0x7AC != 0 || cLib_calcTimer(&field_0x6F6) == 0) {
+        mBtpAnmFrame++;
+        if ((u16)mBtpAnmFrame >= frame) {
+            if (field_0x7AC != 0) {
+                mBtpAnmFrame = frame;
+            } else {
+                field_0x6F6 = cLib_getRndValue(0x3c, 0x5a);
+                mBtpAnmFrame = 0;
+            }
+        }
+    }
 }
 
 /* 00000B18-00000BB4       .text setAnm_anm__11daNpc_Gk1_cFPQ211daNpc_Gk1_c9anm_prm_c */
-void daNpc_Gk1_c::setAnm_anm(daNpc_Gk1_c::anm_prm_c*) {
-    /* Nonmatching */
+void daNpc_Gk1_c::setAnm_anm(daNpc_Gk1_c::anm_prm_c* i_param1) {
+    s8 temp = i_param1->mAnmNum;
+    if (temp < 0 || field_0x7AD == temp) {
+        return;
+    }
+    dNpc_setAnmIDRes(mpMorf, i_param1->mLoopMode, i_param1->mMorf, i_param1->mSpeed, bckResID(temp), -1, mArcName);
+    field_0x7AD = i_param1->mAnmNum;
+    field_0x79C = 0;
+    field_0x79D = 0;
+    mFrame = 0.0f;
 }
 
 /* 00000BB4-00000C20       .text setAnm__11daNpc_Gk1_cFv */
 void daNpc_Gk1_c::setAnm() {
-    /* Nonmatching */
+    static daNpc_Gk1_c::anm_prm_c a_anm_prm_tbl[3] = { { -1, -1, 0, 0.0f, 0.0f, -1 }, { 0, 0, 0, 8.0f, 1.0f, 2 }, { -1, -1, 0, 0.0f, 0.0f, -1 } };
+    init_texPttrnAnm(a_anm_prm_tbl[field_0x7AF].mBtpNum, true);
+    setAnm_anm(&a_anm_prm_tbl[field_0x7AF]);
 }
 
 /* 00000C20-00000C24       .text chngAnmTag__11daNpc_Gk1_cFv */
 void daNpc_Gk1_c::chngAnmTag() {
-    /* Nonmatching */
+    return;
 }
 
 /* 00000C24-00000C28       .text ctrlAnmTag__11daNpc_Gk1_cFv */
 void daNpc_Gk1_c::ctrlAnmTag() {
-    /* Nonmatching */
+    return;
 }
 
 /* 00000C28-00000C68       .text chngAnmAtr__11daNpc_Gk1_cFUc */
-void daNpc_Gk1_c::chngAnmAtr(u8) {
-    /* Nonmatching */
+void daNpc_Gk1_c::chngAnmAtr(u8 i_param1) {
+    if (i_param1 == field_0x7AA || i_param1 > 5) {
+        return;
+    }
+    field_0x7AA = i_param1;
+    setAnm_ATR();
 }
 
 /* 00000C68-00000C74       .text ctrlAnmAtr__11daNpc_Gk1_cFv */
 void daNpc_Gk1_c::ctrlAnmAtr() {
-    /* Nonmatching */
+    if (field_0x7AA == (s8)5) {
+        return;
+    }
 }
 
 /* 00000C74-00000CD8       .text setAnm_ATR__11daNpc_Gk1_cFv */
 void daNpc_Gk1_c::setAnm_ATR() {
-    /* Nonmatching */
+    static daNpc_Gk1_c::anm_prm_c a_anm_prm_tbl[5] = { { 0, 0, 0, 8.0f, 1.0f, 2 },
+                                                       { 1, 0, 0, 8.0f, 1.0f, 2 },
+                                                       { 2, 0, 0, 8.0f, 1.0f, 2 },
+                                                       { 3, 0, 0, 8.0f, 1.0f, 2 },
+                                                       { 4, 0, 0, 8.0f, 1.0f, 2 } };
+    init_texPttrnAnm(a_anm_prm_tbl[field_0x7AA].mBtpNum, true);
+    setAnm_anm(&a_anm_prm_tbl[field_0x7AA]);
 }
 
 /* 00000CD8-00000D94       .text anmAtr__11daNpc_Gk1_cFUs */
-void daNpc_Gk1_c::anmAtr(u16) {
-    /* Nonmatching */
+void daNpc_Gk1_c::anmAtr(u16 i_msgStatus) {
+    switch (i_msgStatus) {
+        case fopMsgStts_MSG_TYPING_e:
+            {
+                if (field_0x7B5 == 0) {
+                    chngAnmAtr(dComIfGp_getMesgAnimeAttrInfo());
+                    field_0x7B5++;
+                }
+                u8 tagInfo = dComIfGp_getMesgAnimeTagInfo();
+                if (tagInfo != 0xFF && tagInfo != field_0x7AB) {
+                    dComIfGp_clearMesgAnimeTagInfo();
+                    field_0x7AB = tagInfo;
+                    chngAnmTag();
+                }
+                break;
+            }
+        case fopMsgStts_MSG_DISPLAYED_e:
+            field_0x7B5 = 0;
+            break;
+        default:
+            break;
+    }
+    ctrlAnmAtr();
+    ctrlAnmTag();
 }
 
 /* 00000D94-00000EAC       .text next_msgStatus__11daNpc_Gk1_cFPUl */
