@@ -121,7 +121,7 @@ static BOOL CheckCreateHeap(fopAc_ac_c* ac) {
 
 /* 0000050C-0000058C       .text init_GK1_0__11daNpc_Gk1_cFv */
 bool daNpc_Gk1_c::init_GK1_0() {
-    if (dComIfGs_isEventBit(0x2D01)) {
+    if (dComIfGs_isEventBit(dSv_event_flag_c::UNK_2D01)) {
         set_action(&daNpc_Gk1_c::wait_action1, NULL);
         return true;
     }
@@ -131,11 +131,11 @@ bool daNpc_Gk1_c::init_GK1_0() {
 /* 0000058C-00000720       .text createInit__11daNpc_Gk1_cFv */
 bool daNpc_Gk1_c::createInit() {
     bool ret;
-    field_0x784 = dComIfGp_evmng_getEventIdx(l_evn_tbl[0]);
+    mEventIdx[0] = dComIfGp_evmng_getEventIdx(l_evn_tbl[0]);
     mEventCut.setActorInfo2("Hi1", this);
     attention_info.flags = fopAc_Attn_LOCKON_TALK_e | fopAc_Attn_ACTION_SPEAK_e;
     fopAcM_setCullSizeFar(this, 12000.0f / mDoLib_clipper::getFar());
-    switch (field_0x7B3) {
+    switch (mSpecificType) {
         case 0:
             break;
     }
@@ -144,7 +144,7 @@ bool daNpc_Gk1_c::createInit() {
     gravity = -4.5f;
     field_0x7AD = 5;
 
-    switch (field_0x7B3) {
+    switch (mSpecificType) {
         case 0:
             ret = init_GK1_0();
             break;
@@ -344,23 +344,90 @@ void daNpc_Gk1_c::anmAtr(u16 i_msgStatus) {
 }
 
 /* 00000D94-00000EAC       .text next_msgStatus__11daNpc_Gk1_cFPUl */
-u16 daNpc_Gk1_c::next_msgStatus(u32*) {
-    /* Nonmatching */
+u16 daNpc_Gk1_c::next_msgStatus(u32* i_msg_no) {
+    u16 msg_status = fopMsgStts_MSG_CONTINUES_e;
+    switch (*i_msg_no) {
+        case 0x28A1:
+            *i_msg_no = 0x28A2;
+            break;
+        case 0x28A2:
+            *i_msg_no = 0x28A3;
+            break;
+        case 0x28A3:
+            *i_msg_no = 0x28A4;
+            break;
+        case 0x28A4:
+            *i_msg_no = 0x28A5;
+            break;
+        case 0x28A6:
+            *i_msg_no = 0x28A7;
+            break;
+        case 0x28A7:
+            *i_msg_no = 0x28A8;
+            break;
+        case 0x28A8:
+            if (dComIfGs_isEventBit(dSv_event_flag_c::UNK_1640)) {
+                msg_status = fopMsgStts_MSG_ENDS_e;
+            } else {
+                *i_msg_no = 0x28A9;
+            }
+            break;
+        case 0x28A9:
+            *i_msg_no = 0x28AA;
+            break;
+        case 0x28AB:
+            *i_msg_no = 0x28AC;
+            break;
+        case 0x28AC:
+            *i_msg_no = 0x28AD;
+            break;
+        case 0x28AD:
+            *i_msg_no = 0x28AE;
+            break;
+        case 0x28AF:
+            *i_msg_no = 0x28B0;
+            break;
+        default:
+            msg_status = fopMsgStts_MSG_ENDS_e;
+            break;
+    }
+    return msg_status;
 }
 
 /* 00000EAC-00000F50       .text getMsg_GK1_0__11daNpc_Gk1_cFv */
 u32 daNpc_Gk1_c::getMsg_GK1_0() {
-    /* Nonmatching */
+    if (dComIfGs_isEventBit(dSv_event_flag_c::UNK_0B02) && !dComIfGs_isEventBit(dSv_event_flag_c::UNK_1680)) {
+        return 0x28A1;
+    }
+    if (!dKy_daynight_check()) {
+        return 0x28A6 + (dComIfGs_isEventBit(dSv_event_flag_c::UNK_1640) ? 1 : 0);
+    }
+    return dComIfGs_isEventBit(dSv_event_flag_c::UNK_0E08) ? 0x28AF : 0x28AB;
 }
 
 /* 00000F50-00000F8C       .text getMsg__11daNpc_Gk1_cFv */
 u32 daNpc_Gk1_c::getMsg() {
-    /* Nonmatching */
+    u32 ret = 0;
+    switch (mSpecificType) {
+        case 0:
+            ret = getMsg_GK1_0();
+            break;
+    }
+    return ret;
 }
 
 /* 00000F8C-00001018       .text eventOrder__11daNpc_Gk1_cFv */
 void daNpc_Gk1_c::eventOrder() {
-    /* Nonmatching */
+    if (mTalkOrder == 1 || mTalkOrder == 2) {
+        eventInfo.onCondition(dEvtCnd_CANTALK_e);
+
+        if (mTalkOrder == 1) {
+            fopAcM_orderSpeakEvent(this);
+        }
+    } else if (mTalkOrder >= 3) {
+        field_0x786 = mTalkOrder - 3;
+        fopAcM_orderOtherEventId(this, mEventIdx[field_0x786]);
+    }
 }
 
 /* 00001018-000010CC       .text checkOrder__11daNpc_Gk1_cFv */
