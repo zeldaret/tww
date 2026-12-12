@@ -22,13 +22,13 @@ public:
     void _nodeCB_Head(J3DNode*, J3DModel*);
     void _nodeCB_Neck(J3DNode*, J3DModel*);
     void _nodeCB_BackBone(J3DNode*, J3DModel*);
-    void init_GK1_0();
+    bool init_GK1_0();
     bool createInit();
     void play_animation();
     void setMtx(bool);
-    void bckResID(int);
-    void btpResID(int);
-    void setBtp(s8, bool);
+    int bckResID(int);
+    int btpResID(int);
+    bool setBtp(s8, bool);
     bool init_texPttrnAnm(s8, bool);
     void play_btp_anm();
     void setAnm_anm(anm_prm_c*);
@@ -60,7 +60,7 @@ public:
     void chk_attn();
     void wait_1();
     void talk_1();
-    void wait_action1(void*);
+    BOOL wait_action1(void*);
     bool demo();
     void shadowDraw();
     BOOL _draw();
@@ -82,8 +82,8 @@ public:
     /* 0x6D4 */ J3DModel* field_0x6D4;
     /* 0x6D8 */ char mArcName[4];
     /* 0x6DC */ u32 field_0x6DC;
-    /* 0x6E0 */ mDoExt_btpAnm field_0x6E0;
-    /* 0x6F4 */ u8 field_0x6F4;
+    /* 0x6E0 */ mDoExt_btpAnm mBtpAnm;
+    /* 0x6F4 */ u8 mBtpAnmFrame;
     /* 0x6F5 */ u8 field_0x6F5[0x6F6 - 0x6F5];
     /* 0x6F6 */ s16 field_0x6F6;
     /* 0x6F8 */ ActionFunc mCurrActionFunc;
@@ -99,7 +99,7 @@ public:
     /* 0x74C */ u8 field_0x74C[0x758 - 0x74C];
     /* 0x758 */ cXyz field_0x758;
     /* 0x764 */ u8 field_0x764[0x770 - 0x764];
-    /* 0x770 */ f32 field_0x770;
+    /* 0x770 */ f32 mFrame;
     /* 0x774 */ u8 field_0x774[0x778 - 0x774];
     /* 0x778 */ s16 field_0x778;
     /* 0x77A */ s16 field_0x77A;

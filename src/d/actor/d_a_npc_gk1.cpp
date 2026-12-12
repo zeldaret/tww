@@ -5,6 +5,7 @@
 
 #include "d/dolzel_rel.h" // IWYU pragma: keep
 #include "d/actor/d_a_npc_gk1.h"
+#include "m_Do/m_Do_lib.h"
 #include "res/Object/Gk.h"
 
 class daNpc_Gk1_HIO_c : public mDoHIO_entry_c {
@@ -43,6 +44,8 @@ daNpc_Gk1_HIO_c::daNpc_Gk1_HIO_c() {
     field_0x04 = -1;
     field_0x08 = -1;
 }
+
+static const char* l_evn_tbl[1] = { "dummy" };
 
 /* 00000198-000001E4       .text nodeCB_Head__FP7J3DNodei */
 static BOOL nodeCB_Head(J3DNode* i_node, int i_param) {
@@ -117,18 +120,68 @@ static BOOL CheckCreateHeap(fopAc_ac_c* ac) {
 }
 
 /* 0000050C-0000058C       .text init_GK1_0__11daNpc_Gk1_cFv */
-void daNpc_Gk1_c::init_GK1_0() {
-    /* Nonmatching */
+bool daNpc_Gk1_c::init_GK1_0() {
+    if (dComIfGs_isEventBit(0x2D01)) {
+        set_action(&daNpc_Gk1_c::wait_action1, NULL);
+        return true;
+    }
+    return false;
 }
 
 /* 0000058C-00000720       .text createInit__11daNpc_Gk1_cFv */
 bool daNpc_Gk1_c::createInit() {
-    /* Nonmatching */
+    bool ret;
+    field_0x784 = dComIfGp_evmng_getEventIdx(l_evn_tbl[0]);
+    mEventCut.setActorInfo2("Hi1", this);
+    attention_info.flags = fopAc_Attn_LOCKON_TALK_e | fopAc_Attn_ACTION_SPEAK_e;
+    fopAcM_setCullSizeFar(this, 12000.0f / mDoLib_clipper::getFar());
+    switch (field_0x7B3) {
+        case 0:
+            break;
+    }
+    attention_info.distances[fopAc_Attn_TYPE_TALK_e] = 0xA9;
+    attention_info.distances[fopAc_Attn_TYPE_SPEAK_e] = 0xA9;
+    gravity = -4.5f;
+    field_0x7AD = 5;
+
+    switch (field_0x7B3) {
+        case 0:
+            ret = init_GK1_0();
+            break;
+        default:
+            ret = false;
+    }
+    if (!ret) {
+        return false;
+    }
+
+    field_0x726 = current.angle;
+    shape_angle = field_0x726;
+    mStts.Init(0xff, 0xff, this);
+    mCyl.SetStts(&mStts);
+    mCyl.Set(dNpc_cyl_src);
+    mObjAcch.CrrPos(*dComIfG_Bgsp());
+    play_animation();
+    tevStr.mRoomNo = dComIfG_Bgsp()->GetRoomId(mObjAcch.m_gnd);
+    tevStr.mEnvrIdxOverride = dComIfG_Bgsp()->GetPolyColor(mObjAcch.m_gnd);
+    mpMorf->setMorf(0.0f);
+    setMtx(true);
+    return true;
 }
 
 /* 00000720-000007C8       .text play_animation__11daNpc_Gk1_cFv */
 void daNpc_Gk1_c::play_animation() {
-    /* Nonmatching */
+    u32 mtrlSndId = 0;
+    play_btp_anm();
+    if (mObjAcch.ChkGroundHit()) {
+        mtrlSndId = dComIfG_Bgsp()->GetMtrlSndId(mObjAcch.m_gnd);
+    }
+
+    field_0x79C = mpMorf->play(&eyePos, mtrlSndId, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
+    if (mpMorf->getFrame() < mFrame) {
+        field_0x79C = 1;
+    }
+    mFrame = mpMorf->getFrame();
 }
 
 /* 000007C8-00000930       .text setMtx__11daNpc_Gk1_cFb */
@@ -137,18 +190,35 @@ void daNpc_Gk1_c::setMtx(bool) {
 }
 
 /* 00000930-00000944       .text bckResID__11daNpc_Gk1_cFi */
-void daNpc_Gk1_c::bckResID(int) {
-    /* Nonmatching */
+int daNpc_Gk1_c::bckResID(int i_idx) {
+    static const int a_resID_tbl[] = { dRes_ID_GK_BCK_GK_WAIT01_e,
+                                       dRes_ID_GK_BCK_GK_WALK_e,
+                                       dRes_ID_GK_BCK_GK_TALK01_e,
+                                       dRes_ID_GK_BCK_GK_TALK02_e,
+                                       dRes_ID_GK_BCK_GK_TALK03_e };
+    return a_resID_tbl[i_idx];
 }
 
 /* 00000944-00000958       .text btpResID__11daNpc_Gk1_cFi */
-void daNpc_Gk1_c::btpResID(int) {
-    /* Nonmatching */
+int daNpc_Gk1_c::btpResID(int i_idx) {
+    static const int a_resID_tbl[] = { dRes_ID_GK_BTP_GK_e };
+    return a_resID_tbl[i_idx];
 }
 
 /* 00000958-00000A5C       .text setBtp__11daNpc_Gk1_cFScb */
-void daNpc_Gk1_c::setBtp(s8, bool) {
-    /* Nonmatching */
+bool daNpc_Gk1_c::setBtp(s8 i_idx, bool i_param2) {
+    J3DModel* model = mpMorf->getModel();
+    if (i_idx < 0) {
+        return false;
+    }
+    int resID = btpResID(i_idx);
+    J3DAnmTexPattern* a_btp = (J3DAnmTexPattern*)dComIfG_getObjectIDRes(mArcName, resID);
+    JUT_ASSERT(0x1C3, a_btp != NULL);
+    field_0x7AC = i_idx;
+    mBtpAnmFrame = 0;
+    field_0x6F6 = 0;
+
+    return mBtpAnm.init(model->getModelData(), a_btp, J3DFrameCtrl::EMode_RESET, 0, 1.0f, 0, -1, i_param2, 0) != 0;
 }
 
 /* 00000A5C-00000A7C       .text init_texPttrnAnm__11daNpc_Gk1_cFScb */
@@ -307,7 +377,7 @@ void daNpc_Gk1_c::talk_1() {
 }
 
 /* 00001C74-00001D30       .text wait_action1__11daNpc_Gk1_cFPv */
-void daNpc_Gk1_c::wait_action1(void*) {
+BOOL daNpc_Gk1_c::wait_action1(void*) {
     /* Nonmatching */
 }
 
