@@ -195,7 +195,7 @@ static void ClearArena(void) {
 static void InquiryCallback(s32 result, DVDCommandBlock* block) {
     switch (block->state) {
     case 0:
-        __OSDeviceCode = (u16)(0x8000 | DriveInfo.device_code);
+        __OSDeviceCode = (u16)(0x8000 | DriveInfo.deviceCode);
         break;
     default:
         __OSDeviceCode = 1;

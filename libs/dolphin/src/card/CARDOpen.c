@@ -26,7 +26,7 @@ s32 __CARDAccess(CARDControl* card, CARDDir* ent) {
         return CARD_RESULT_NOFILE;
 
     if (card->diskID == &__CARDDiskNone
-     || (memcmp(ent->gameName, card->diskID->game_name, sizeof(ent->gameName)) == 0
+     || (memcmp(ent->gameName, card->diskID->gameName, sizeof(ent->gameName)) == 0
       && memcmp(ent->company, card->diskID->company, sizeof(ent->company)) == 0))
         return CARD_RESULT_READY;
 
