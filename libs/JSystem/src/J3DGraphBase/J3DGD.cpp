@@ -96,17 +96,6 @@ void J3DGDSetIndTexStageNum(u32 indTevNum) {
     J3DGDWriteBPCmd(indTevNum << 16 | 0x00 << 24);
 }
 
-inline u16 __GDLightID2Index(GXLightID id) {
-    u16 lightIdx = (31 - __cntlzw(id));
-    if (lightIdx > 7)
-        lightIdx = 0;
-    return lightIdx;
-}
-
-inline u16 __GDLightID2Offset(GXLightID id) {
-    return __GDLightID2Index(id) * 0x10;
-}
-
 /* 802D632C-802D6624       .text J3DGDSetLightAttn__F10_GXLightIDffffff */
 void J3DGDSetLightAttn(GXLightID id, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2) {
     J3DGDWriteXFCmdHdr(0x0604 + __GDLightID2Offset(id), 6);
