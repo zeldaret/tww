@@ -157,7 +157,7 @@ bool daNpc_Gk1_c::createInit() {
 
     field_0x726 = current.angle;
     shape_angle = field_0x726;
-    mStts.Init(0xff, 0xff, this);
+    mStts.Init(-1, -1, this);
     mCyl.SetStts(&mStts);
     mCyl.Set(dNpc_cyl_src);
     mObjAcch.CrrPos(*dComIfG_Bgsp());
@@ -432,27 +432,97 @@ void daNpc_Gk1_c::eventOrder() {
 
 /* 00001018-000010CC       .text checkOrder__11daNpc_Gk1_cFv */
 void daNpc_Gk1_c::checkOrder() {
-    /* Nonmatching */
+    if (eventInfo.checkCommandDemoAccrpt()) {
+        if (dComIfGp_evmng_startCheck(mEventIdx[field_0x786]) && mTalkOrder >= 3) {
+            mTalkOrder = 0;
+            field_0x7AA = -1;
+            field_0x7AB = -1;
+        }
+    } else if (eventInfo.checkCommandTalk() && (mTalkOrder == 1 || mTalkOrder == 2)) {
+        mTalkOrder = 0;
+        field_0x7A5 = true;
+    }
 }
 
 /* 000010CC-00001164       .text chk_talk__11daNpc_Gk1_cFv */
-void daNpc_Gk1_c::chk_talk() {
-    /* Nonmatching */
+bool daNpc_Gk1_c::chk_talk() {
+    if (dComIfGp_event_chkTalkXY()) {
+        if (dComIfGp_evmng_ChkPresentEnd()) {
+            mItemNo = dComIfGp_event_getPreItemNo();
+            return true;
+        }
+        return false;
+    }
+
+    mItemNo = -1;
+    return true;
 }
 
 /* 00001164-000011A4       .text chk_parts_notMov__11daNpc_Gk1_cFv */
-void daNpc_Gk1_c::chk_parts_notMov() {
-    /* Nonmatching */
+bool daNpc_Gk1_c::chk_parts_notMov() {
+    return mPrevHeadY != m_jnt.getHead_y() || mPrevBackboneY != m_jnt.getBackbone_y() || mPrevAngleY != current.angle.y;
 }
 
 /* 000011A4-000011F8       .text searchByID__11daNpc_Gk1_cFUiPi */
-void daNpc_Gk1_c::searchByID(fpc_ProcID, int*) {
-    /* Nonmatching */
+fopAc_ac_c* daNpc_Gk1_c::searchByID(fpc_ProcID pid, int* param_2) {
+    fopAc_ac_c* actor = NULL;
+    *param_2 = 0;
+
+    int temp = fopAcM_SearchByID(pid, &actor);
+    if (temp == 0) {
+        *param_2 = 1;
+    }
+    return actor;
 }
 
 /* 000011F8-000013BC       .text lookBack__11daNpc_Gk1_cFv */
 void daNpc_Gk1_c::lookBack() {
-    /* Nonmatching */
+    cXyz dstPos;
+    cXyz* dstPos_p;
+    cXyz src_pos;
+    s16 desiredYRot;
+
+    mPrevHeadY = m_jnt.getHead_y();
+    mPrevBackboneY = m_jnt.getBackbone_y();
+    mPrevAngleY = current.angle.y;
+
+    src_pos.x = current.pos.x;
+    src_pos.y = current.pos.y;
+    src_pos.z = current.pos.z;
+    src_pos.y = eyePos.y;
+    dstPos.set(0.0f, 0.0f, 0.0f);
+    dstPos_p = NULL;
+    desiredYRot = current.angle.y;
+    bool headOnlyFollow = mHeadOnlyFollow;
+
+    switch (mLookBackState) {
+        case 1:
+            mLookAtPos = dNpc_playerEyePos(-20.0f);
+            dstPos = mLookAtPos;
+            dstPos_p = &dstPos;
+            break;
+        case 2:
+            dstPos = mLookAtPos;
+            dstPos_p = &dstPos;
+            break;
+        case 3:
+            desiredYRot = mTargetYRot;
+            break;
+        case 4:
+            {
+                int isDeleted;
+                fopAc_ac_c* actor = searchByID(mPId, &isDeleted);
+                if (actor != NULL && isDeleted == 0) {
+                    mLookAtPos = actor->current.pos;
+                    mLookAtPos.y = actor->eyePos.y;
+                    dstPos = mLookAtPos;
+                    dstPos_p = &dstPos;
+                }
+                break;
+            }
+    }
+
+    m_jnt.lookAtTarget_2(&current.angle.y, dstPos_p, src_pos, desiredYRot, l_HIO.field_0x1E, headOnlyFollow);
 }
 
 /* 000013BC-0000143C       .text chkAttention__11daNpc_Gk1_cFv */
