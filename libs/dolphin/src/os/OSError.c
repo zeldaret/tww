@@ -70,7 +70,7 @@ OSErrorHandler OSSetErrorHandler(OSError error, OSErrorHandler handler) {
         fpscr = PPCMffpscr();
         if (handler) {
             for (thread = __OSActiveThreadQueue.head; thread;
-                 thread = thread->active_threads_link.next)
+                 thread = thread->linkActive.next)
             {
                 thread->context.srr1 |= MSR_FE0 | MSR_FE1;
                 if ((thread->context.state & OS_CONTEXT_STATE_FPSAVED) == 0) {
@@ -92,7 +92,7 @@ OSErrorHandler OSSetErrorHandler(OSError error, OSErrorHandler handler) {
             msr |= MSR_FE0 | MSR_FE1;
         } else {
             for (thread = __OSActiveThreadQueue.head; thread;
-                 thread = thread->active_threads_link.next)
+                 thread = thread->linkActive.next)
             {
                 thread->context.srr1 &= ~(MSR_FE0 | MSR_FE1);
                 thread->context.fpscr &= ~FPSCR_ENABLE;

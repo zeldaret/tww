@@ -34,7 +34,7 @@ int OSGetActiveThreadID(OSThread* thread) {
     OSThread* r31;
     int id = -1;
     BOOL enable = OSDisableInterrupts();
-    for (r31 = OS_THREAD_QUEUE.head; r31; r31 = r31->active_threads_link.next, id++) {
+    for (r31 = OS_THREAD_QUEUE.head; r31; r31 = r31->linkActive.next, id++) {
         if (r31 == thread) {
             break;
         }
