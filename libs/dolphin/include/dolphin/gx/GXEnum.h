@@ -39,7 +39,7 @@ typedef enum _GXTexMapID {
     /* 0x007 */ GX_TEXMAP7,
     /* 0x008 */ GX_MAX_TEXMAP,
     /* 0x0FF */ GX_TEXMAP_NULL = 255,
-    /* 0x100 */ GX_TEXMAP_DISABLE,
+    /* 0x100 */ GX_TEX_DISABLE,
 } GXTexMapID;
 
 typedef enum _GXTevStageID {
@@ -154,31 +154,31 @@ typedef enum _GXBlendMode {
 typedef enum _GXBlendFactor {
     /* 0x0 */ GX_BL_ZERO,
     /* 0x1 */ GX_BL_ONE,
-    /* 0x2 */ GX_BL_SRC_COLOR,
-    /* 0x2 */ GX_BL_DST_COLOR = 2,
-    /* 0x3 */ GX_BL_INV_SRC_COLOR,
-    /* 0x3 */ GX_BL_INV_DST_COLOR = 3,
-    /* 0x4 */ GX_BL_SRC_ALPHA,
-    /* 0x5 */ GX_BL_INV_SRC_ALPHA,
-    /* 0x6 */ GX_BL_DST_ALPHA,
-    /* 0x7 */ GX_BL_INV_DST_ALPHA,
+    /* 0x2 */ GX_BL_SRCCLR,
+    /* 0x2 */ GX_BL_DSTCLR = GX_BL_SRCCLR,
+    /* 0x3 */ GX_BL_INVSRCCLR,
+    /* 0x3 */ GX_BL_INVDSTCLR = GX_BL_INVSRCCLR,
+    /* 0x4 */ GX_BL_SRCALPHA,
+    /* 0x5 */ GX_BL_INVSRCALPHA,
+    /* 0x6 */ GX_BL_DSTALPHA,
+    /* 0x7 */ GX_BL_INVDSTALPHA,
 } GXBlendFactor;
 
 typedef enum _GXLogicOp {
     /* 0x0 */ GX_LO_CLEAR,
     /* 0x1 */ GX_LO_AND,
-    /* 0x2 */ GX_LO_REV_AND,
+    /* 0x2 */ GX_LO_REVAND,
     /* 0x3 */ GX_LO_COPY,
-    /* 0x4 */ GX_LO_INV_AND,
+    /* 0x4 */ GX_LO_INVAND,
     /* 0x5 */ GX_LO_NOOP,
     /* 0x6 */ GX_LO_XOR,
     /* 0x7 */ GX_LO_OR,
     /* 0x8 */ GX_LO_NOR,
     /* 0x9 */ GX_LO_EQUIV,
     /* 0xA */ GX_LO_INV,
-    /* 0xB */ GX_LO_REV_OR,
-    /* 0xC */ GX_LO_INV_COPY,
-    /* 0xD */ GX_LO_INV_OR,
+    /* 0xB */ GX_LO_REVOR,
+    /* 0xC */ GX_LO_INVCOPY,
+    /* 0xD */ GX_LO_INVOR,
     /* 0xE */ GX_LO_NAND,
     /* 0xF */ GX_LO_SET,
 } GXLogicOp;
@@ -790,14 +790,14 @@ typedef enum _GXZFmt16 {
 } GXZFmt16;
 
 typedef enum _GXCommand {
-    GX_CMD_LOAD_INDX_A = 0x20,
-    GX_CMD_LOAD_INDX_B = 0x28,
-    GX_CMD_LOAD_INDX_C = 0x30,
-    GX_CMD_LOAD_INDX_D = 0x38,
+    GX_LOAD_INDX_A = 0x20,
+    GX_LOAD_INDX_B = 0x28,
+    GX_LOAD_INDX_C = 0x30,
+    GX_LOAD_INDX_D = 0x38,
 
-    GX_CMD_LOAD_CP_REG = 0x08,
-    GX_CMD_LOAD_XF_REG = 0x10,
-    GX_CMD_LOAD_BP_REG = 0x61,
+    GX_LOAD_CP_REG = 0x08,
+    GX_LOAD_XF_REG = 0x10,
+    GX_LOAD_BP_REG = 0x61,
 } GXCommand;
 
 typedef enum _GXClipMode {

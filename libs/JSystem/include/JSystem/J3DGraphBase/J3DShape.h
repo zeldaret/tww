@@ -17,13 +17,13 @@ public:
 };
 
 static inline void JRNLoadCPCmd(u8 cmd, u32 param) {
-    GXCmd1u8(GX_CMD_LOAD_CP_REG);
+    GXCmd1u8(GX_LOAD_CP_REG);
     GXCmd1u8(cmd);
     GXCmd1u32(param);
 }
 
 inline void JRNLoadXFCmdHdr(u16 cmd, u8 len) {
-    GXCmd1u8(GX_CMD_LOAD_XF_REG);
+    GXCmd1u8(GX_LOAD_XF_REG);
     GXCmd1u16(len - 1);
     GXCmd1u16(cmd);
 }

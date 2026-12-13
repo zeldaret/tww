@@ -571,8 +571,8 @@ static void water0_disp(bgn_class* i_this) {
     J3DGXColor* tev_kcol = (J3DGXColor*)&mat->getTevKColor(0)->mColor;
     J3DGXColor* tev_kcol2 = (J3DGXColor*)&mat->getTevKColor(3)->mColor;
     blend->setType(GX_BM_BLEND);
-    blend->setSrcFactor(GX_BL_SRC_ALPHA);
-    blend->setDstFactor(GX_BL_INV_SRC_ALPHA);
+    blend->setSrcFactor(GX_BL_SRCALPHA);
+    blend->setDstFactor(GX_BL_INVSRCALPHA);
     zMode->setUpdateEnable(1);
     tev_col->mColor.b = 0;
     tev_col->mColor.g = 0;

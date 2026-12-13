@@ -974,8 +974,8 @@ void daObjMknjD::setMaterial(J3DMaterial* i_mat, u8 i_alpha) {
                 i_mat->getZMode()->setCompareEnable(0);
 
                 i_mat->getBlend()->setType(GX_BM_BLEND);
-                i_mat->getBlend()->setSrcFactor(GX_BL_SRC_ALPHA);
-                i_mat->getBlend()->setDstFactor(GX_BL_INV_SRC_ALPHA);
+                i_mat->getBlend()->setSrcFactor(GX_BL_SRCALPHA);
+                i_mat->getBlend()->setDstFactor(GX_BL_INVSRCALPHA);
             }
 
             i_mat->getTevKColor(3)->mColor.a = i_alpha;
