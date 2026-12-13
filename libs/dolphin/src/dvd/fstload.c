@@ -68,9 +68,9 @@ void __fstLoad() {
             case DVD_STATE_MOTOR_STOPPED: break;
         }
     }
-    bootInfo->fst_location = (void*)bb2->FSTAddress;
-    bootInfo->fst_max_length = bb2->FSTMaxLength;
-    id = &bootInfo->disk_info;
+    bootInfo->FSTLocation = (void*)bb2->FSTAddress;
+    bootInfo->FSTMaxLength = bb2->FSTMaxLength;
+    id = &bootInfo->DVDDiskID;
     memcpy(id, idTmp, sizeof(DVDDiskID));
     OSReport("\n");
     OSReport("  Game Name ... %c%c%c%c\n", id->gameName[0], id->gameName[1], id->gameName[2], id->gameName[3]);

@@ -87,17 +87,17 @@ void DVDInit() {
         __DVDClearWaitingQueue();
         __DVDInitWA();
         bootInfo = (void*)OSPhysicalToCached(0);
-        IDShouldBe = &bootInfo->disk_info;
+        IDShouldBe = &bootInfo->DVDDiskID;
         __OSSetInterruptHandler(0x15, __DVDInterruptHandler);
         __OSUnmaskInterrupts(0x400U);
         OSInitThreadQueue(&__DVDThreadQueue);
         __DIRegs[0] = 0x2A;
         __DIRegs[1] = 0;
-        if (bootInfo->boot_code == 0xE5207C22) {
+        if (bootInfo->magic == 0xE5207C22) {
             // OSReport("app booted via JTAG\n");
             OSReport("load fst\n");
             __fstLoad();
-        } else if (bootInfo->boot_code == 0x0D15EA5E) {
+        } else if (bootInfo->magic == 0x0D15EA5E) {
             // OSReport("app booted from bootrom\n");
         } else {
             FirstTimeInBootrom = 1;
@@ -108,9 +108,9 @@ void DVDInit() {
 
 static void stateReadingFST() {
     LastState = stateReadingFST;
-    ASSERTLINE(652, ((u32)(bootInfo->fst_location) & (32 - 1)) == 0);
-    DVD_ASSERTMSGLINE(630, bootInfo->fst_max_length >= BB2.FSTLength, "DVDChangeDisk(): FST in the new disc is too big.   ");
-    DVDLowRead(bootInfo->fst_location, (u32)(BB2.FSTLength + 0x1F) & 0xFFFFFFE0, BB2.FSTPosition, cbForStateReadingFST);
+    ASSERTLINE(652, ((u32)(bootInfo->FSTLocation) & (32 - 1)) == 0);
+    DVD_ASSERTMSGLINE(630, bootInfo->FSTMaxLength >= BB2.FSTLength, "DVDChangeDisk(): FST in the new disc is too big.   ");
+    DVDLowRead(bootInfo->FSTLocation, (u32)(BB2.FSTLength + 0x1F) & 0xFFFFFFE0, BB2.FSTPosition, cbForStateReadingFST);
 }
 
 static u32 DmaCommand[1] = {0xFFFFFFFF};
@@ -1298,7 +1298,7 @@ int DVDChangeDiskAsync(DVDCommandBlock* block, DVDDiskID* id, DVDCBCallback call
     block->command = DVD_COMMAND_CHANGE_DISK;
     block->id = id;
     block->callback = callback;
-    DCInvalidateRange(bootInfo->fst_location, bootInfo->fst_max_length);
+    DCInvalidateRange(bootInfo->FSTLocation, bootInfo->FSTMaxLength);
     
     idle = issueCommand(2, block);
     ASSERTMSGLINE(2913, idle, "DVDChangeDisk(): command block is used for processing previous request.");

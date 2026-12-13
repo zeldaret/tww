@@ -142,11 +142,11 @@ static void DisableWriteGatherPipe(void)
 }
 
 u32 OSGetConsoleType(void) {
-    if (BootInfo == NULL || BootInfo->console_type == 0) {
+    if (BootInfo == NULL || BootInfo->consoleType == 0) {
         return OS_CONSOLE_ARTHUR;
     }
 
-    return BootInfo->console_type;
+    return BootInfo->consoleType;
 }
 
 static DVDDriveInfo DriveInfo;
@@ -251,7 +251,7 @@ void OSInit(void) {
             __PADSpec = (u32)DebugInfo->padSpec;         // some other info from DVD BI2
             *((u8*)DEBUGFLAG_ADDR) = (u8)*BI2DebugFlag;  // store flag in mem
             *((u8*)OS_DEBUG_ADDRESS_2) = (u8)__PADSpec;  // store other info in mem
-        } else if (BootInfo->arena_hi) {
+        } else if (BootInfo->arenaHi) {
             BI2DebugFlagHolder =
                 (u32*)*((u8*)DEBUGFLAG_ADDR);               // grab whatever's stored at 0x800030E8
             BI2DebugFlag = (u32*)&BI2DebugFlagHolder;       // flag is then address of flag holder
@@ -261,16 +261,16 @@ void OSInit(void) {
         __DVDLongFileNameFlag = 1;
 
         // HEAP //
-        OSSetArenaLo((BootInfo->arena_lo == NULL) ? __ArenaLo : BootInfo->arena_lo);
+        OSSetArenaLo((BootInfo->arenaLo == NULL) ? __ArenaLo : BootInfo->arenaLo);
 
         // if the input arenaLo is null, and debug flag location exists (and flag is < 2),
         //     set arenaLo to just past the end of the db stack
-        if ((BootInfo->arena_lo == NULL) && (BI2DebugFlag != 0) && (*BI2DebugFlag < 2)) {
+        if ((BootInfo->arenaLo == NULL) && (BI2DebugFlag != 0) && (*BI2DebugFlag < 2)) {
             debugArenaLo = (char*)(((u32)_db_stack_end + 0x1f) & ~0x1f);
             OSSetArenaLo(debugArenaLo);
         }
 
-        OSSetArenaHi((BootInfo->arena_hi == NULL) ? __ArenaHi : BootInfo->arena_hi);
+        OSSetArenaHi((BootInfo->arenaHi == NULL) ? __ArenaHi : BootInfo->arenaHi);
 
         // OS INIT AND REPORT //
         OSExceptionInit();
@@ -295,10 +295,10 @@ void OSInit(void) {
         OSReport("Kernel built : %s %s\n", "Sep 27 2002", "14:02:03");
         OSReport("Console Type : ");
 
-        if (BootInfo == NULL || (inputConsoleType = BootInfo->console_type) == 0) {
+        if (BootInfo == NULL || (inputConsoleType = BootInfo->consoleType) == 0) {
             inputConsoleType = OS_CONSOLE_ARTHUR;  // default console type
         } else {
-            inputConsoleType = BootInfo->console_type;
+            inputConsoleType = BootInfo->consoleType;
         }
 
         switch (inputConsoleType & 0xFFFF0000) {
@@ -327,7 +327,7 @@ void OSInit(void) {
             break;
         }
 
-        OSReport("Memory %d MB\n", (u32)BootInfo->memory_size >> 0x14U);
+        OSReport("Memory %d MB\n", (u32)BootInfo->memorySize >> 0x14U);
         OSReport("Arena : 0x%x - 0x%x\n", OSGetArenaLo(), OSGetArenaHi());
         OSRegisterVersion(__OSVersion);
 

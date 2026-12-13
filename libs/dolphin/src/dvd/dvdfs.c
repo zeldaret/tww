@@ -32,7 +32,7 @@ static void cbForPrepareStreamSync();
 
 void __DVDFSInit() {
     BootInfo = (void*)OSPhysicalToCached(0);
-    FstStart = BootInfo->fst_location;
+    FstStart = BootInfo->FSTLocation;
     if (FstStart) {
         MaxEntryNum = FstStart->nextEntryOrLength;
         FstStringStart = (char*)FstStart + (MaxEntryNum * 0xC);
@@ -510,7 +510,7 @@ int DVDCloseDir(DVDDir* dir) {
 }
 
 void * DVDGetFSTLocation() {
-    return BootInfo->fst_location;
+    return BootInfo->FSTLocation;
 }
 
 #define RoundUp32KB(x) (((u32)(x) + 32 * 1024 - 1) & ~(32 * 1024 - 1))
