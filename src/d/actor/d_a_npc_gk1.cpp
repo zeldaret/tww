@@ -275,8 +275,8 @@ void daNpc_Gk1_c::setAnm_anm(daNpc_Gk1_c::anm_prm_c* i_param1) {
 /* 00000BB4-00000C20       .text setAnm__11daNpc_Gk1_cFv */
 void daNpc_Gk1_c::setAnm() {
     static daNpc_Gk1_c::anm_prm_c a_anm_prm_tbl[3] = { { -1, -1, 0, 0.0f, 0.0f, -1 }, { 0, 0, 0, 8.0f, 1.0f, 2 }, { -1, -1, 0, 0.0f, 0.0f, -1 } };
-    init_texPttrnAnm(a_anm_prm_tbl[field_0x7AF].mBtpNum, true);
-    setAnm_anm(&a_anm_prm_tbl[field_0x7AF]);
+    init_texPttrnAnm(a_anm_prm_tbl[mStatus].mBtpNum, true);
+    setAnm_anm(&a_anm_prm_tbl[mStatus]);
 }
 
 /* 00000C20-00000C24       .text chngAnmTag__11daNpc_Gk1_cFv */
@@ -526,62 +526,154 @@ void daNpc_Gk1_c::lookBack() {
 }
 
 /* 000013BC-0000143C       .text chkAttention__11daNpc_Gk1_cFv */
-void daNpc_Gk1_c::chkAttention() {
-    /* Nonmatching */
+bool daNpc_Gk1_c::chkAttention() {
+    dAttention_c& attention = dComIfGp_getAttention();
+
+    if (attention.LockonTruth()) {
+        return this == attention.LockonTarget(0);
+    }
+
+    return this == attention.ActionTarget(0);
 }
 
 /* 0000143C-00001494       .text setAttention__11daNpc_Gk1_cFb */
-void daNpc_Gk1_c::setAttention(bool) {
-    /* Nonmatching */
+void daNpc_Gk1_c::setAttention(bool i_param1) {
+    attention_info.position.set(current.pos.x, current.pos.y + l_HIO.field_0x20, current.pos.z);
+    if (field_0x780 == 0 && !i_param1) {
+        return;
+    }
+    eyePos.set(field_0x734.x, field_0x734.y, field_0x734.z);
 }
 
 /* 00001494-0000151C       .text decideType__11daNpc_Gk1_cFi */
-bool daNpc_Gk1_c::decideType(int) {
-    /* Nonmatching */
+bool daNpc_Gk1_c::decideType(int i_param1) {
+    bool ret;
+    if (field_0x7B2 > 0) {
+        ret = true;
+    } else {
+        field_0x7B2 = 1;
+        mSpecificType = 0;
+        strcpy(mArcName, "Gk");
+        ret = false;
+        if ((field_0x7B2 != -1) && (mSpecificType != -1)) {
+            ret = true;
+        }
+    }
+    return ret;
 }
 
 /* 0000151C-000015BC       .text privateCut__11daNpc_Gk1_cFi */
-void daNpc_Gk1_c::privateCut(int) {
-    /* Nonmatching */
+void daNpc_Gk1_c::privateCut(int i_staffIdx) {
+    static char* a_cut_tbl[] = { "DUMMY" };
+
+    if (i_staffIdx != -1) {
+        mActIdx = dComIfGp_evmng_getMyActIdx(i_staffIdx, a_cut_tbl, ARRAY_SIZE(a_cut_tbl), TRUE, 0);
+
+        if (mActIdx == -1) {
+            dComIfGp_evmng_cutEnd(i_staffIdx);
+        } else {
+            dComIfGp_evmng_getIsAddvance(i_staffIdx);
+            dComIfGp_evmng_cutEnd(i_staffIdx);
+        }
+    }
 }
 
 /* 000015BC-000015E0       .text endEvent__11daNpc_Gk1_cFv */
 void daNpc_Gk1_c::endEvent() {
-    /* Nonmatching */
+    dComIfGp_event_reset();
+    field_0x7AA = -1;
+    field_0x7AB = -1;
 }
 
 /* 000015E0-00001618       .text isEventEntry__11daNpc_Gk1_cFv */
 BOOL daNpc_Gk1_c::isEventEntry() {
-    /* Nonmatching */
+    return dComIfGp_evmng_getMyStaffId(mEventCut.getActorName());
 }
 
 /* 00001618-0000169C       .text event_proc__11daNpc_Gk1_cFi */
-void daNpc_Gk1_c::event_proc(int) {
-    /* Nonmatching */
+void daNpc_Gk1_c::event_proc(int i_staffIdx) {
+    if (dComIfGp_evmng_endCheck(mEventIdx[field_0x786])) {
+        endEvent();
+    } else {
+        if (!mEventCut.cutProc()) {
+            privateCut(i_staffIdx);
+        }
+    }
 }
 
 /* 0000169C-00001748       .text set_action__11daNpc_Gk1_cFM11daNpc_Gk1_cFPCvPvPv_iPv */
-void daNpc_Gk1_c::set_action(ActionFunc, void*) {
-    /* Nonmatching */
+bool daNpc_Gk1_c::set_action(ActionFunc i_action, void* i_param2) {
+    if (mCurrActionFunc != i_action) {
+        if (mCurrActionFunc != 0) {
+            field_0x7B4 = 9;
+            (this->*mCurrActionFunc)(i_param2);
+        }
+        mCurrActionFunc = i_action;
+        field_0x7B4 = 0;
+        (this->*mCurrActionFunc)(i_param2);
+    }
+    return true;
 }
 
 /* 00001748-000017C8       .text setStt__11daNpc_Gk1_cFSc */
-void daNpc_Gk1_c::setStt(s8) {
-    /* Nonmatching */
+void daNpc_Gk1_c::setStt(s8 i_status) {
+    s8 status = mStatus;
+    mStatus = i_status;
+
+    switch (mStatus) {
+        case 0:
+            break;
+        case 1:
+            mTalkOrder = 0;
+            fopAcM_SetSpeedF(this, 0.0f);
+            break;
+        case 2:
+            mTalkOrder = 0;
+            field_0x7AA = -1;
+            field_0x7AB = -1;
+            field_0x7B5 = 0;
+            field_0x7B0 = status;
+            break;
+    }
+    setAnm();
 }
 
 /* 000017C8-000019E0       .text chk_attn__11daNpc_Gk1_cFv */
-void daNpc_Gk1_c::chk_attn() {
+bool daNpc_Gk1_c::chk_attn() {
     /* Nonmatching */
 }
 
 /* 000019E0-00001B74       .text wait_1__11daNpc_Gk1_cFv */
-void daNpc_Gk1_c::wait_1() {
-    /* Nonmatching */
+BOOL daNpc_Gk1_c::wait_1() {
+    f32 dist = (current.pos - dComIfGp_getPlayer(0)->current.pos).absXZ();
+    field_0x7A7 = dist > 300.0f;
+    if (field_0x7A7 != 0) {
+        cLib_addCalcAngleS(&current.angle.y, field_0x720.y, 4, 0x800, 0x80);
+    }
+    if (field_0x7A5 != 0) {
+        if (chk_talk()) {
+            setStt(2);
+            mLookBackState = 1;
+            mHeadOnlyFollow = false;
+            field_0x7A7 = 0;
+            m_jnt.setTrn();
+        }
+        return TRUE;
+    } else {
+        mTalkOrder = 2;
+        mHeadOnlyFollow = true;
+        if (chk_attn()) {
+            mLookBackState = 1;
+            return TRUE;
+        } else {
+            mLookBackState = 0;
+        }
+    }
+    return TRUE;
 }
 
 /* 00001B74-00001C74       .text talk_1__11daNpc_Gk1_cFv */
-void daNpc_Gk1_c::talk_1() {
+BOOL daNpc_Gk1_c::talk_1() {
     /* Nonmatching */
 }
 
