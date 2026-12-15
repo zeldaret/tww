@@ -87,17 +87,17 @@ void DVDInit() {
         __DVDClearWaitingQueue();
         __DVDInitWA();
         bootInfo = (void*)OSPhysicalToCached(0);
-        IDShouldBe = &bootInfo->disk_info;
+        IDShouldBe = &bootInfo->DVDDiskID;
         __OSSetInterruptHandler(0x15, __DVDInterruptHandler);
         __OSUnmaskInterrupts(0x400U);
         OSInitThreadQueue(&__DVDThreadQueue);
         __DIRegs[0] = 0x2A;
         __DIRegs[1] = 0;
-        if (bootInfo->boot_code == 0xE5207C22) {
+        if (bootInfo->magic == 0xE5207C22) {
             // OSReport("app booted via JTAG\n");
             OSReport("load fst\n");
             __fstLoad();
-        } else if (bootInfo->boot_code == 0x0D15EA5E) {
+        } else if (bootInfo->magic == 0x0D15EA5E) {
             // OSReport("app booted from bootrom\n");
         } else {
             FirstTimeInBootrom = 1;
@@ -109,8 +109,8 @@ void DVDInit() {
 static void stateReadingFST() {
     LastState = stateReadingFST;
     ASSERTLINE(652, ((u32)(bootInfo->FSTLocation) & (32 - 1)) == 0);
-    DVD_ASSERTMSGLINE(630, bootInfo->fst_max_length >= BB2.FSTLength, "DVDChangeDisk(): FST in the new disc is too big.   ");
-    DVDLowRead(bootInfo->fst_location, (u32)(BB2.FSTLength + 0x1F) & 0xFFFFFFE0, BB2.FSTPosition, cbForStateReadingFST);
+    DVD_ASSERTMSGLINE(630, bootInfo->FSTMaxLength >= BB2.FSTLength, "DVDChangeDisk(): FST in the new disc is too big.   ");
+    DVDLowRead(bootInfo->FSTLocation, (u32)(BB2.FSTLength + 0x1F) & 0xFFFFFFE0, BB2.FSTPosition, cbForStateReadingFST);
 }
 
 static u32 DmaCommand[1] = {0xFFFFFFFF};
@@ -396,7 +396,7 @@ static void cbForStateGoToRetry(u32 intType)
 static void stateCheckID() {
     switch(CurrCommand) {
     case DVD_COMMAND_CHANGE_DISK:
-        if (DVDCompareDiskID(&CurrDiskID, executing->disk_id)) {
+        if (DVDCompareDiskID(&CurrDiskID, executing->id)) {
             memcpy(IDShouldBe, &CurrDiskID, sizeof(DVDDiskID));
             executing->state = DVD_STATE_BUSY;
             DCInvalidateRange(&BB2.bootFilePosition, 0x20);
@@ -418,11 +418,11 @@ static void stateCheckID() {
 }
 
 static void stateCheckID3() {
-    DVDLowAudioBufferConfig(IDShouldBe->is_streaming, 0xA, cbForStateCheckID3);
+    DVDLowAudioBufferConfig(IDShouldBe->streaming, 0xA, cbForStateCheckID3);
 }
 
 static void stateCheckID2a() {
-    DVDLowAudioBufferConfig(IDShouldBe->is_streaming, 0xA, cbForStateCheckID2a);
+    DVDLowAudioBufferConfig(IDShouldBe->streaming, 0xA, cbForStateCheckID2a);
 }
 
 static void cbForStateCheckID2a(u32 intType) {
@@ -664,8 +664,8 @@ static void stateBusy(struct DVDCommandBlock * block) {
     switch(block->command) {
         case DVD_COMMAND_READID:
             __DIRegs[1] = __DIRegs[1];
-            block->current_transfer_size = 0x20;
-            DVDLowReadDiskID(block->buffer, cbForStateBusy);
+            block->currTransferSize = 0x20;
+            DVDLowReadDiskID(block->addr, cbForStateBusy);
             return;
         case DVD_COMMAND_READ:
         case DVD_COMMAND_BSREAD:
@@ -681,8 +681,8 @@ static void stateBusy(struct DVDCommandBlock * block) {
                 stateReady();
             } else {
                 __DIRegs[1] = __DIRegs[1];
-                block->current_transfer_size = (block->length - block->transferred_size > 0x80000) ? 0x80000 : (block->length - block->transferred_size);
-                DVDLowRead((char*)block->buffer + block->transferred_size, block->current_transfer_size, block->offset + block->transferred_size, cbForStateBusy);
+                block->currTransferSize = (block->length - block->transferredSize > 0x80000) ? 0x80000 : (block->length - block->transferredSize);
+                DVDLowRead((char*)block->addr + block->transferredSize, block->currTransferSize, block->offset + block->transferredSize, cbForStateBusy);
             }
             return;
         case DVD_COMMAND_SEEK:
@@ -698,11 +698,11 @@ static void stateBusy(struct DVDCommandBlock * block) {
         case DVD_COMMAND_INITSTREAM:
             __DIRegs[1] = __DIRegs[1];
             if (AutoFinishing != 0) {
-                executing->current_transfer_size = 0;
+                executing->currTransferSize = 0;
                 DVDLowRequestAudioStatus(0, cbForStateBusy);
                 return;
             }
-            executing->current_transfer_size = 1;
+            executing->currTransferSize = 1;
             DVDLowAudioStream(0, block->length, block->offset, cbForStateBusy);
             return;
         case DVD_COMMAND_CANCELSTREAM:
@@ -736,8 +736,8 @@ static void stateBusy(struct DVDCommandBlock * block) {
             return;
         case DVD_COMMAND_INQUIRY:
             __DIRegs[1] = __DIRegs[1];
-            block->current_transfer_size = 0x20;
-            DVDLowInquiry(block->buffer, cbForStateBusy);
+            block->currTransferSize = 0x20;
+            DVDLowInquiry(block->addr, cbForStateBusy);
             return;
         default:
             checkOptionalCommand(block, cbForStateBusy);
@@ -807,7 +807,7 @@ static void cbForStateBusy(unsigned long intType) {
     }
     ASSERTLINE(0x689, (intType & DVD_INTTYPE_CVR) == 0);
     if (IsDmaCommand(CurrCommand)) {
-        executing->transferred_size += executing->current_transfer_size - __DIRegs[6];
+        executing->transferredSize += executing->currTransferSize - __DIRegs[6];
     }
     if (intType & 8) {
         Canceling = 0;
@@ -831,7 +831,7 @@ static void cbForStateBusy(unsigned long intType) {
         }
 
         if (IsDmaCommand(CurrCommand)) {
-            if (executing->transferred_size != executing->length) {
+            if (executing->transferredSize != executing->length) {
                 stateBusy(executing);
                 return;
             }
@@ -839,7 +839,7 @@ static void cbForStateBusy(unsigned long intType) {
             executing = &DummyCommandBlock;
             finished->state = DVD_STATE_END;
             if (finished->callback) {
-                finished->callback(finished->transferred_size, finished);
+                finished->callback(finished->transferredSize, finished);
             }
             stateReady();
             return;
@@ -860,7 +860,7 @@ static void cbForStateBusy(unsigned long intType) {
             stateReady();
             return;
         } else if (CurrCommand == DVD_COMMAND_INITSTREAM) {
-            if (executing->current_transfer_size == 0) {
+            if (executing->currTransferSize == 0) {
                 if (__DIRegs[8] & 1) {
                     finished = executing;
                     executing = &DummyCommandBlock;
@@ -872,7 +872,7 @@ static void cbForStateBusy(unsigned long intType) {
                     return;
                 }
                 AutoFinishing = 0;
-                executing->current_transfer_size = 1;
+                executing->currTransferSize = 1;
                 DVDLowAudioStream(0, executing->length, executing->offset, cbForStateBusy);
                 return;
             }
@@ -904,7 +904,7 @@ static void cbForStateBusy(unsigned long intType) {
         }
 
         if ((CurrCommand == 1 || CurrCommand == 4 || CurrCommand == 5 || CurrCommand == 14)
-            && (executing->transferred_size == executing->length)) {
+            && (executing->transferredSize == executing->length)) {
 
             if (CheckCancel(0)) {
                 return;
@@ -914,7 +914,7 @@ static void cbForStateBusy(unsigned long intType) {
 
             finished->state = DVD_STATE_END;
             if (finished->callback) {
-                (finished->callback)((s32)finished->transferred_size, finished);
+                (finished->callback)((s32)finished->transferredSize, finished);
             }
             stateReady();
             return;
@@ -930,7 +930,7 @@ static int issueCommand(long prio, struct DVDCommandBlock * block) {
 
     if (autoInvalidation != 0 && (block->command == DVD_COMMAND_READ || block->command == DVD_COMMAND_BSREAD 
         || block->command == DVD_COMMAND_READID || block->command == DVD_COMMAND_INQUIRY)) {
-        DCInvalidateRange(block->buffer, block->length);
+        DCInvalidateRange(block->addr, block->length);
     }
     level = OSDisableInterrupts();
 #if DEBUG
@@ -957,10 +957,10 @@ int DVDReadAbsAsyncPrio(struct DVDCommandBlock * block, void * addr, long length
     ASSERTMSGLINE(0x7B0, !(offset & (4-1)), "DVDReadAbsAsync(): offset must be a multiple of 4.");
     ASSERTMSGLINE(0x7B2, length > 0, "DVD read: 0 or negative value was specified to length of the read\n");
     block->command = DVD_COMMAND_READ;
-    block->buffer = addr;
+    block->addr = addr;
     block->length = length;
     block->offset = offset;
-    block->transferred_size = 0;
+    block->transferredSize = 0;
     block->callback = callback;
     idle = issueCommand(prio, block);
     ASSERTMSGLINE(0x7BC, idle, "DVDReadAbsAsync(): command block is used for processing previous request.");
@@ -989,10 +989,10 @@ int DVDReadAbsAsyncForBS(struct DVDCommandBlock * block, void * addr, long lengt
     ASSERTMSGLINE(0x7FF, !(length & (32-1)), "DVDReadAbsAsyncForBS(): length must be a multiple of 32.");
     ASSERTMSGLINE(0x801, !(offset & (4-1)), "DVDReadAbsAsyncForBS(): offset must be a multiple of 4.");
     block->command = DVD_COMMAND_BSREAD;
-    block->buffer = addr;
+    block->addr = addr;
     block->length = length;
     block->offset = offset;
-    block->transferred_size = 0;
+    block->transferredSize = 0;
     block->callback = callback;
     idle = issueCommand(2, block);
     ASSERTMSGLINE(0x80B, idle, "DVDReadAbsAsyncForBS(): command block is used for processing previous request.");
@@ -1007,10 +1007,10 @@ int DVDReadDiskID(struct DVDCommandBlock * block, struct DVDDiskID * diskID, voi
     ASSERTMSGLINE(0x825, !OFFSET(diskID, 32), "DVDReadDiskID(): id must be aligned with 32 byte boundary.");
 
     block->command = DVD_COMMAND_READID;
-    block->buffer = diskID;
+    block->addr = diskID;
     block->length = 0x20;
     block->offset = 0;
-    block->transferred_size = 0;
+    block->transferredSize = 0;
     block->callback = callback;
     idle = issueCommand(2, block);
     ASSERTMSGLINE(0x82F, idle, "DVDReadDiskID(): command block is used for processing previous request.");
@@ -1052,7 +1052,7 @@ long DVDCancelStream(struct DVDCommandBlock * block) {
     while(1) {
         state = block->state;
         if (state == DVD_STATE_END || state == DVD_STATE_FATAL_ERROR || state == DVD_STATE_CANCELED) {
-            retVal = block->transferred_size;
+            retVal = block->transferredSize;
             break;
         } 
 
@@ -1064,7 +1064,7 @@ long DVDCancelStream(struct DVDCommandBlock * block) {
 }
 
 static void cbForCancelStreamSync(long result, struct DVDCommandBlock * block) {
-    block->transferred_size = (u32)result;
+    block->transferredSize = (u32)result;
     OSWakeupThread(&__DVDThreadQueue);
 }
 
@@ -1092,7 +1092,7 @@ long DVDStopStreamAtEnd(struct DVDCommandBlock * block) {
     while(1) {
         state = block->state;
         if (state == DVD_STATE_END || state == DVD_STATE_FATAL_ERROR || state == DVD_STATE_CANCELED) {
-            retVal = block->transferred_size;
+            retVal = block->transferredSize;
             break;
         } 
 
@@ -1103,7 +1103,7 @@ long DVDStopStreamAtEnd(struct DVDCommandBlock * block) {
 }
 
 static void cbForStopStreamAtEndSync(long result, struct DVDCommandBlock *block) {
-    block->transferred_size = (u32)result;
+    block->transferredSize = (u32)result;
     OSWakeupThread(&__DVDThreadQueue);
 }
 
@@ -1131,7 +1131,7 @@ long DVDGetStreamErrorStatus(struct DVDCommandBlock * block) {
     while(1) {
         state = block->state;
         if (state == DVD_STATE_END || state == DVD_STATE_FATAL_ERROR || state == DVD_STATE_CANCELED) {
-            retVal = block->transferred_size;
+            retVal = block->transferredSize;
             break;
         } 
 
@@ -1142,7 +1142,7 @@ long DVDGetStreamErrorStatus(struct DVDCommandBlock * block) {
 }
 
 static void cbForGetStreamErrorStatusSync(long result, struct DVDCommandBlock *block) {
-    block->transferred_size = (u32)result;
+    block->transferredSize = (u32)result;
     OSWakeupThread(&__DVDThreadQueue);
 }
 
@@ -1170,7 +1170,7 @@ long DVDGetStreamPlayAddr(struct DVDCommandBlock * block) {
     while(1) {
         state = block->state;
         if (state == DVD_STATE_END || state == DVD_STATE_FATAL_ERROR || state == DVD_STATE_CANCELED) {
-            retVal = block->transferred_size;
+            retVal = block->transferredSize;
             break;
         } 
 
@@ -1181,7 +1181,7 @@ long DVDGetStreamPlayAddr(struct DVDCommandBlock * block) {
 }
 
 static void cbForGetStreamPlayAddrSync(long result, struct DVDCommandBlock *block) {
-    block->transferred_size = (u32)result;
+    block->transferredSize = (u32)result;
     OSWakeupThread(&__DVDThreadQueue);
 }
 
@@ -1209,7 +1209,7 @@ long DVDGetStreamStartAddr(struct DVDCommandBlock * block) {
     while(1) {
         state = block->state;
         if (state == DVD_STATE_END || state == DVD_STATE_FATAL_ERROR || state == DVD_STATE_CANCELED) {
-            retVal = block->transferred_size;
+            retVal = block->transferredSize;
             break;
         } 
 
@@ -1220,7 +1220,7 @@ long DVDGetStreamStartAddr(struct DVDCommandBlock * block) {
 }
 
 static void cbForGetStreamStartAddrSync(long result, struct DVDCommandBlock *block) {
-    block->transferred_size = (u32)result;
+    block->transferredSize = (u32)result;
     OSWakeupThread(&__DVDThreadQueue);
 }
 
@@ -1248,7 +1248,7 @@ long DVDGetStreamLength(struct DVDCommandBlock * block) {
     while(1) {
         state = block->state;
         if (state == DVD_STATE_END || state == DVD_STATE_FATAL_ERROR || state == DVD_STATE_CANCELED) {
-            retVal = block->transferred_size;
+            retVal = block->transferredSize;
             break;
         } 
 
@@ -1259,7 +1259,7 @@ long DVDGetStreamLength(struct DVDCommandBlock * block) {
 }
 
 static void cbForGetStreamLengthSync(long result, struct DVDCommandBlock *block) {
-    block->transferred_size = (u32)result;
+    block->transferredSize = (u32)result;
     OSWakeupThread(&__DVDThreadQueue);
 }
 
@@ -1296,9 +1296,9 @@ int DVDChangeDiskAsync(DVDCommandBlock* block, DVDDiskID* id, DVDCBCallback call
     }
 
     block->command = DVD_COMMAND_CHANGE_DISK;
-    block->disk_id = id;
+    block->id = id;
     block->callback = callback;
-    DCInvalidateRange(bootInfo->fst_location, bootInfo->fst_max_length);
+    DCInvalidateRange(bootInfo->FSTLocation, bootInfo->FSTMaxLength);
     
     idle = issueCommand(2, block);
     ASSERTMSGLINE(2913, idle, "DVDChangeDisk(): command block is used for processing previous request.");
@@ -1346,9 +1346,9 @@ int DVDInquiryAsync(struct DVDCommandBlock * block, struct DVDDriveInfo * info, 
     ASSERTMSGLINE(0xACC, !OFFSET(info, 32), "DVDInquiry(): Address for info is not 32 bytes aligned");
 
     block->command = 0xE;
-    block->buffer = info;
+    block->addr = info;
     block->length = 0x20;
-    block->transferred_size = 0;
+    block->transferredSize = 0;
     block->callback = callback;
     idle = issueCommand(2, block);
     return idle;
@@ -1368,7 +1368,7 @@ long DVDInquiry(struct DVDCommandBlock * block, struct DVDDriveInfo * info) {
     while(1) {
         state = block->state;
         if (state == DVD_STATE_END) {
-            retVal = (u32)block->transferred_size;
+            retVal = (u32)block->transferredSize;
             break;
         } else if (state == DVD_STATE_FATAL_ERROR) { 
             retVal = -1;

@@ -34,7 +34,7 @@ public:
         height = (u16)getEfbHeight();
     }
     u32 getXfbHeight() const { return mRenderObj->xfbHeight & 0xFFFF; }
-    u32 isAntiAliasing() const { return mRenderObj->antialiasing; }
+    u32 isAntiAliasing() const { return mRenderObj->aa; }
     Pattern getSamplePattern() const { return mRenderObj->sample_pattern; }
     u8* getVFilter() const { return mRenderObj->vfilter; }
     OSMessageQueue* getMessageQueue() { return &mMessageQueue; }

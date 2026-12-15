@@ -200,15 +200,15 @@ static inline void OSInitFastCast(void) {
 }
 
 typedef struct OSBootInfo {
-    /* 0x00 */ DVDDiskID disk_info;
-    /* 0x20 */ u32 boot_code;
+    /* 0x00 */ DVDDiskID DVDDiskID;
+    /* 0x20 */ u32 magic;
     /* 0x24 */ u32 version;
-    /* 0x28 */ u32 memory_size;
-    /* 0x2C */ u32 console_type;
-    /* 0x30 */ void* arena_lo;
-    /* 0x34 */ void* arena_hi;
-    /* 0x38 */ void* fst_location;
-    /* 0x3C */ u32 fst_max_length;
+    /* 0x28 */ u32 memorySize;
+    /* 0x2C */ u32 consoleType;
+    /* 0x30 */ void* arenaLo;
+    /* 0x34 */ void* arenaHi;
+    /* 0x38 */ void* FSTLocation;
+    /* 0x3C */ u32 FSTMaxLength;
 } OSBootInfo;
 
 typedef struct BI2Debug {

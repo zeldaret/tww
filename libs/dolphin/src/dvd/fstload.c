@@ -68,16 +68,16 @@ void __fstLoad() {
             case DVD_STATE_MOTOR_STOPPED: break;
         }
     }
-    bootInfo->fst_location = (void*)bb2->FSTAddress;
-    bootInfo->fst_max_length = bb2->FSTMaxLength;
-    id = &bootInfo->disk_info;
+    bootInfo->FSTLocation = (void*)bb2->FSTAddress;
+    bootInfo->FSTMaxLength = bb2->FSTMaxLength;
+    id = &bootInfo->DVDDiskID;
     memcpy(id, idTmp, sizeof(DVDDiskID));
     OSReport("\n");
-    OSReport("  Game Name ... %c%c%c%c\n", id->game_name[0], id->game_name[1], id->game_name[2], id->game_name[3]);
+    OSReport("  Game Name ... %c%c%c%c\n", id->gameName[0], id->gameName[1], id->gameName[2], id->gameName[3]);
     OSReport("  Company ..... %c%c\n", id->company[0], id->company[1]);
-    OSReport("  Disk # ...... %d\n", id->disk_number);
-    OSReport("  Game ver .... %d\n", id->game_version);
-    OSReport("  Streaming ... %s\n", !(id->is_streaming) ? "OFF" : "ON");
+    OSReport("  Disk # ...... %d\n", id->diskNumber);
+    OSReport("  Game ver .... %d\n", id->gameVersion);
+    OSReport("  Streaming ... %s\n", !(id->streaming) ? "OFF" : "ON");
     OSReport("\n");
     OSSetArenaHi(bb2->FSTAddress);
 }
