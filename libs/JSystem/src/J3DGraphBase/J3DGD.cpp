@@ -483,8 +483,8 @@ void J3DGDSetTevOrder(GXTevStageID stage, GXTexCoordID coord1, GXTexMapID map1, 
         /* GX_COLOR_NULL  */ 7,
     };
 
-    GXTexCoordID r31 = coord1 >= GX_MAXCOORD ? GX_TEXCOORD0 : coord1;
-    GXTexCoordID r30 = coord2 >= GX_MAXCOORD ? GX_TEXCOORD0 : coord2;
+    GXTexCoordID r31 = coord1 >= GX_MAX_TEXCOORD ? GX_TEXCOORD0 : coord1;
+    GXTexCoordID r30 = coord2 >= GX_MAX_TEXCOORD ? GX_TEXCOORD0 : coord2;
     GDOverflowCheck(5);
     J3DGDWriteBPCmd(
         ((map1 & 7) << 0) |

@@ -326,7 +326,7 @@ void GXSetTevOrder(GXTevStageID stage, GXTexCoordID coord, GXTexMapID map, GXCha
     tempMap = map & ~0x100;
     tempMap = (tempMap >= GX_MAX_TEXMAP) ? GX_TEXMAP0 : tempMap;
 
-    if (coord >= GX_MAXCOORD) {
+    if (coord >= GX_MAX_TEXCOORD) {
         tempCoord = GX_TEXCOORD0;
         gx->tevTcEnab = gx->tevTcEnab & ~(1 << stage);
     } else {
