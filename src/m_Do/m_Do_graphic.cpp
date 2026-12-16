@@ -1793,7 +1793,7 @@ bool mDoGph_Painter() {
                     mCaptureStep = 5;
                 } else {
                     u8* captureThreadStackBase = mCaptureThreadStackHead + mCaptureThreadStackSize;
-                    OSCreateThread(&mCaptureThread, (void*)mCaptureProc, NULL, captureThreadStackBase, mCaptureThreadStackSize, mCaptureThreadPriority, 0);
+                    OSCreateThread(&mCaptureThread, (void*(*)(void*))mCaptureProc, NULL, captureThreadStackBase, mCaptureThreadStackSize, mCaptureThreadPriority, 0);
                     OSResumeThread(&mCaptureThread);
                     mCaptureStep++;
                 }

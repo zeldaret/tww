@@ -1323,7 +1323,7 @@ void demo_camera(bmd_class* i_this) {
                 i_this->mB78 = 0;
                 i_this->mB74++;
                 i_this->m2DC = 0;
-                mk_voice_set(i_this, 0x48c6);
+                mk_voice_set(i_this, JA_SE_CV_CB_EATEN);
                 i_this->mpHeadMorf->setAnm(
                     (J3DAnmTransform*)dComIfG_getObjectRes("Bmd", dRes_INDEX_BMD_BCK_NEW_SDEMO4_e), J3DFrameCtrl::EMode_NONE, 1.0f, 1.0f, 0.0f, -1.0f, NULL
                 );

@@ -138,7 +138,7 @@ GXFifoObj* GXInit(void* base, u32 size) {
     gx->iref = 0;
     SET_REG_FIELD(gx->iref, 8, 24, 2);
 
-    for (i = 0; i < GX_MAXCOORD; i++) {
+    for (i = 0; i < GX_MAX_TEXCOORD; i++) {
         gx->suTs0[i] = 0;
         gx->suTs1[i] = 0;
 

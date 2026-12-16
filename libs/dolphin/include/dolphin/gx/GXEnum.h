@@ -71,7 +71,7 @@ typedef enum _GXTexCoordID {
     /* 0x05 */ GX_TEXCOORD5,
     /* 0x06 */ GX_TEXCOORD6,
     /* 0x07 */ GX_TEXCOORD7,
-    /* 0x08 */ GX_MAXCOORD,
+    /* 0x08 */ GX_MAX_TEXCOORD,
     /* 0xFF */ GX_TEXCOORD_NULL = 255,
 } GXTexCoordID;
 

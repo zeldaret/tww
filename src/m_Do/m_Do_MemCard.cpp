@@ -12,6 +12,8 @@
 #include "global.h"
 #include "string.h"
 
+static void* mDoMemCd_main(void*);
+
 ALIGN_DECL(32, u8 MemCardStack[0x1000]);
 OSThread MemCardThread;
 ALIGN_DECL(32, u8 MemCardWorkArea0[0xa000]);
@@ -35,7 +37,7 @@ void mDoMemCd_Ctrl_c::ThdInit() {
     OSInitMutex(&mMutex);
     OSInitCond(&mCond);
     OSPriority priority = OSGetThreadPriority(OSGetCurrentThread());
-    OSCreateThread(&MemCardThread, (void*)mDoMemCd_main, NULL, &MemCardStack[ARRAY_SIZE(MemCardStack)], ARRAY_SIZE(MemCardStack), priority + 1, 1);
+    OSCreateThread(&MemCardThread, mDoMemCd_main, NULL, &MemCardStack[ARRAY_SIZE(MemCardStack)], ARRAY_SIZE(MemCardStack), priority + 1, 1);
     OSResumeThread(&MemCardThread);
 }
 
@@ -432,7 +434,7 @@ void mDoMemCd_Ctrl_c::setCardState(s32 state) {
 }
 
 /* 800198C4-80019918       .text mDoMemCd_main__FPv */
-int mDoMemCd_main(void*) {
+void* mDoMemCd_main(void*) {
 #if VERSION > VERSION_DEMO
     { JKRThread thread(OSGetCurrentThread(), 0); }
 
@@ -441,5 +443,6 @@ int mDoMemCd_main(void*) {
 #endif
 
     g_mDoMemCd_control.main();
-    return 0;
+
+    return NULL;
 }

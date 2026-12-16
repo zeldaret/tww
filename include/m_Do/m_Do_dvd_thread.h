@@ -110,7 +110,7 @@ struct mDoDvdThdStack {
 };
 
 struct mDoDvdThd {
-    static s32 main(void*);
+    static void* main(void*);
     static void create(OSPriority);
     static void suspend();
 
