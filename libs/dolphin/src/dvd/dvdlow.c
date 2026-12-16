@@ -225,7 +225,7 @@ static BOOL AudioBufferOn(void)
     DVDDiskID* id;
 
     id = DVDGetCurrentDiskID();
-    if (id->is_streaming) {
+    if (id->streaming) {
         return TRUE;
     }
 

@@ -89,7 +89,7 @@ bool JKRHeap::initArena(char** memory, u32* size, int maxHeaps) {
 
     mUserRamStart = ram_start;
     mUserRamEnd = ram_end;
-    mMemorySize = codeStart->memory_size;
+    mMemorySize = codeStart->memorySize;
 
     OSSetArenaLo(ram_end);
     OSSetArenaHi(ram_end);

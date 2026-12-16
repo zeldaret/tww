@@ -17,13 +17,13 @@ public:
 };
 
 static inline void JRNLoadCPCmd(u8 cmd, u32 param) {
-    GXCmd1u8(GX_CMD_LOAD_CP_REG);
+    GXCmd1u8(GX_LOAD_CP_REG);
     GXCmd1u8(cmd);
     GXCmd1u32(param);
 }
 
 inline void JRNLoadXFCmdHdr(u16 cmd, u8 len) {
-    GXCmd1u8(GX_CMD_LOAD_XF_REG);
+    GXCmd1u8(GX_LOAD_XF_REG);
     GXCmd1u16(len - 1);
     GXCmd1u16(cmd);
 }
@@ -44,11 +44,11 @@ public:
     u32 getMtxIdxRegB() const { return mMtxIdxRegB; }
 
     void load() const {
-        JRNLoadCPCmd(CP_REG_MTXIDXA_ID, mMtxIdxRegA);
-        JRNLoadCPCmd(CP_REG_MTXIDXB_ID, mMtxIdxRegB);
-        JRNLoadXFCmdHdr(GX_XF_REG_MATRIXINDEX0, 2);
-        GXCmd1u32(mMtxIdxRegA);
-        GXCmd1u32(mMtxIdxRegB);
+        JRNLoadCPCmd(CP_REG_MTXIDXA_ID, getMtxIdxRegA());
+        JRNLoadCPCmd(CP_REG_MTXIDXB_ID, getMtxIdxRegB());
+        JRNLoadXFCmdHdr(XF_REG_MATRIXINDEX0_ID, 2);
+        GXCmd1u32(getMtxIdxRegA());
+        GXCmd1u32(getMtxIdxRegB());
     }
 
     void setCurrentTexMtx(u8 t0, u8 t1, u8 t2, u8 t3, u8 t4, u8 t5, u8 t6, u8 t7) {

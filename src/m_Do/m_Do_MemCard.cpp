@@ -116,7 +116,7 @@ void mDoMemCd_Ctrl_c::update() {
 void mDoMemCd_Ctrl_c::restore() {
     CARDFileInfo cardInfo;
     s32 ret = CARDOpen(mCardSlot, "gczelda", &cardInfo);
-    if (ret == CARD_ERROR_READY) {
+    if (ret == CARD_RESULT_READY) {
         if (!mDoMemCdRWm_Restore(&cardInfo, mData, sizeof(mData))) {
             field_0x1660 = 3;
         } else {
@@ -134,9 +134,9 @@ void mDoMemCd_Ctrl_c::store() {
     s32 ret;
     if (field_0x1660 == 2) {
         ret = CARDCreate(mCardSlot, "gczelda", 0x18000, &cardInfo);
-        if (ret == CARD_ERROR_READY)
+        if (ret == CARD_RESULT_READY)
             field_0x1660 = 1;
-        else if (ret == CARD_ERROR_EXIST)
+        else if (ret == CARD_RESULT_EXIST)
             field_0x1660 = 1;
         else
             setCardState(ret);
@@ -144,9 +144,9 @@ void mDoMemCd_Ctrl_c::store() {
 
     if (field_0x1660 == 1) {
         ret = CARDOpen(mCardSlot, "gczelda", &cardInfo);
-        if (ret == CARD_ERROR_READY) {
+        if (ret == CARD_RESULT_READY) {
             ret = mDoMemCdRWm_Store(&cardInfo, mData, sizeof(mData));
-            if (ret != CARD_ERROR_READY)
+            if (ret != CARD_RESULT_READY)
                 setCardState(ret);
             else
                 field_0x1660 = 4;
@@ -230,7 +230,7 @@ void mDoMemCd_Ctrl_c::restore2() {
     }
     CARDFileInfo cardInfo;
     s32 ret = CARDOpen(mCardSlot, "gczelda", &cardInfo);
-    if (ret == CARD_ERROR_READY) {
+    if (ret == CARD_RESULT_READY) {
         if (!mDoMemCdRWm_Restore2(&cardInfo)) {
             field_0x1660 = 3;
         } else {
@@ -295,7 +295,7 @@ u32 mDoMemCd_Ctrl_c::getStatus(u32) {
 /* 80019480-800194CC       .text format__15mDoMemCd_Ctrl_cFv */
 void mDoMemCd_Ctrl_c::format() {
     s32 ret = CARDFormat(mCardSlot);
-    if (ret == CARD_ERROR_READY) {
+    if (ret == CARD_RESULT_READY) {
         field_0x1660 = 5;
     } else {
         setCardState(ret);
@@ -321,7 +321,7 @@ s32 mDoMemCd_Ctrl_c::FormatSync() {
 void mDoMemCd_Ctrl_c::attach() {
     s32 mem_size, sector_size;
     s32 ret = CARDProbeEx(mCardSlot, &mem_size, &sector_size);
-    if (ret == CARD_ERROR_WRONGDEVICE) {
+    if (ret == CARD_RESULT_WRONGDEVICE) {
         field_0x1660 = 10;
     } else if (sector_size != 0x2000) {
         field_0x1660 = 11;
@@ -352,22 +352,22 @@ s32 mDoMemCd_Ctrl_c::mount() {
     s32 ret = CARDMount(mCardSlot, MemCardWorkArea0, NULL);
 
     switch (ret) {
-    case CARD_ERROR_IOERROR:
-    case CARD_ERROR_FATAL_ERROR:
+    case CARD_RESULT_IOERROR:
+    case CARD_RESULT_FATAL_ERROR:
         field_0x1660 = 12;
         return 0;
-    case CARD_ERROR_NOCARD:
+    case CARD_RESULT_NOCARD:
         field_0x1660 = 0;
         return 0;
-    case CARD_ERROR_BROKEN:
-    case CARD_ERROR_READY: {
+    case CARD_RESULT_BROKEN:
+    case CARD_RESULT_READY: {
         ret = CARDCheck(mCardSlot);
-        if (ret == CARD_ERROR_READY)
+        if (ret == CARD_RESULT_READY)
             return 1;
         field_0x1660 = 7;
         return 0;
     } break;
-    case CARD_ERROR_ENCODING:
+    case CARD_RESULT_ENCODING:
         field_0x1660 = 6;
         return 0;
     default:
@@ -380,7 +380,7 @@ s32 mDoMemCd_Ctrl_c::loadfile() {
     CARDFileInfo cardInfo;
     s32 ret;
     ret = CARDOpen(mCardSlot, "gczelda", &cardInfo);
-    if (ret == CARD_ERROR_READY) {
+    if (ret == CARD_RESULT_READY) {
         CARDClose(&cardInfo);
         return TRUE;
     } else {
@@ -394,7 +394,7 @@ s32 mDoMemCd_Ctrl_c::checkspace() {
     s32 ret;
     s32 block_size, block_count;
     ret = CARDFreeBlocks(mCardSlot, &block_size, &block_count);
-    if (ret != CARD_ERROR_READY) {
+    if (ret != CARD_RESULT_READY) {
         setCardState(ret);
         return 3;
     } else {
@@ -407,26 +407,26 @@ s32 mDoMemCd_Ctrl_c::checkspace() {
 /* 80019818-800198C4       .text setCardState__15mDoMemCd_Ctrl_cFl */
 void mDoMemCd_Ctrl_c::setCardState(s32 state) {
     switch (state) {
-    case CARD_ERROR_FATAL_ERROR:
-    case CARD_ERROR_IOERROR:
+    case CARD_RESULT_FATAL_ERROR:
+    case CARD_RESULT_IOERROR:
         field_0x1660 = 12;
         break;
-    case CARD_ERROR_NOCARD:
+    case CARD_RESULT_NOCARD:
         field_0x1660 = 0;
         break;
-    case CARD_ERROR_BROKEN:
-    case CARD_ERROR_READY: {
+    case CARD_RESULT_BROKEN:
+    case CARD_RESULT_READY: {
         s32 ret = CARDCheck(mCardSlot);
-        if (ret == CARD_ERROR_READY)
+        if (ret == CARD_RESULT_READY)
             break;
         field_0x1660 = 7;
         break;
     } break;
-    case CARD_ERROR_ENCODING:
+    case CARD_RESULT_ENCODING:
         field_0x1660 = 6;
         break;
 #if VERSION == VERSION_PAL
-    case CARD_ERROR_NOFILE:
+    case CARD_RESULT_NOFILE:
         field_0x1660 = 2;
         break;
 #endif

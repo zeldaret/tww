@@ -33,14 +33,14 @@ s32 mDoMemCdRWm_Store(CARDFileInfo* card, void* data, u32 size) {
     s32 ret;
     mDoMemCdRWm_BuildHeader((mDoMemCdRWm_HeaderData*)sTmpBuf);
     ret = CARDWrite(card, sTmpBuf, sizeof(card_savedata), 0 * sizeof(card_savedata));
-    if (ret != CARD_ERROR_READY) return ret;
+    if (ret != CARD_RESULT_READY) return ret;
 
     if (!mDoMemCdRWm_CheckCardStat(card)) {
         memset(sTmpBuf, 0, sizeof(sTmpBuf));
         ret = CARDWrite(card, sTmpBuf, sizeof(card_savedata), 1 * sizeof(card_savedata));
-        if (ret != CARD_ERROR_READY) return ret;
+        if (ret != CARD_RESULT_READY) return ret;
         ret = CARDWrite(card, sTmpBuf, sizeof(card_savedata), 2 * sizeof(card_savedata));
-        if (ret != CARD_ERROR_READY) return ret;
+        if (ret != CARD_RESULT_READY) return ret;
         sSaveCount = 0;
     }
 
@@ -57,15 +57,15 @@ s32 mDoMemCdRWm_Store(CARDFileInfo* card, void* data, u32 size) {
     save->csum = csum;
 
     ret = CARDWrite(card, sTmpBuf, sizeof(card_savedata), 1 * sizeof(card_savedata));
-    if (ret != CARD_ERROR_READY) return ret;
+    if (ret != CARD_RESULT_READY) return ret;
     ret = CARDRead(card, sTmpBuf, sizeof(card_savedata), 1 * sizeof(card_savedata));
-    if (ret != CARD_ERROR_READY) return ret;
+    if (ret != CARD_RESULT_READY) return ret;
     if (mDoMemCdRWm_CalcCheckSum(sTmpBuf, sizeof(card_savedata) - sizeof(save->csum)) != csum) return ret;
 
     ret = CARDWrite(card, sTmpBuf, sizeof(card_savedata), 2 * sizeof(card_savedata));
-    if (ret != CARD_ERROR_READY) return ret;
+    if (ret != CARD_RESULT_READY) return ret;
     ret = CARDRead(card, sTmpBuf, sizeof(card_savedata), 2 * sizeof(card_savedata));
-    if (ret != CARD_ERROR_READY) return ret;
+    if (ret != CARD_RESULT_READY) return ret;
     if (mDoMemCdRWm_CalcCheckSum(sTmpBuf, sizeof(card_savedata) - sizeof(save->csum)) != csum) return ret;
 
     s32 i;
@@ -76,9 +76,9 @@ s32 mDoMemCdRWm_Store(CARDFileInfo* card, void* data, u32 size) {
             u8* picData = mDoMemCd_getPictWriteDataPtr();
             for (i = 0; i < 3; i++, picData += sizeof(card_pictdata)) {
                 ret = CARDWrite(card, picData, sizeof(card_pictdata), (slot + i) * sizeof(card_pictdata));
-                if (ret != CARD_ERROR_READY) return ret;
+                if (ret != CARD_RESULT_READY) return ret;
                 ret = CARDRead(card, sTmpBuf, sizeof(card_pictdata), (slot + i) * sizeof(card_pictdata));
-                if (ret != CARD_ERROR_READY) return ret;
+                if (ret != CARD_RESULT_READY) return ret;
                 if (!mDoMemCdRWm_TestCheckSumPictData(picData)) return ret;
             }
         }
@@ -89,9 +89,9 @@ s32 mDoMemCdRWm_Store(CARDFileInfo* card, void* data, u32 size) {
                 memset(sTmpBuf, 0, sizeof(card_pictdata));
                 JKRAramToMainRam(dComIfGp_getPictureBoxData(i), sTmpBuf, sizeof(card_pictdata));
                 ret = CARDWrite(card, sTmpBuf, sizeof(card_pictdata), (slot + i) * sizeof(card_pictdata));
-                if (ret != CARD_ERROR_READY) return ret;
+                if (ret != CARD_RESULT_READY) return ret;
                 ret = CARDRead(card, sTmpBuf, sizeof(card_pictdata), (slot + i) * sizeof(card_pictdata));
-                if (ret != CARD_ERROR_READY) return ret;
+                if (ret != CARD_RESULT_READY) return ret;
 #if VERSION == VERSION_DEMO
                 if (!mDoMemCdRWm_TestCheckSumPictData(sTmpBuf)) {
                     return ret;
@@ -123,12 +123,12 @@ s32 mDoMemCdRWm_Restore(CARDFileInfo* card, void* dst, u32 size) {
     save = (card_savedata*)sTmpBuf;
     save2 = (card_savedata*)sTmpBuf2;
     ret = CARDRead(card, save, sizeof(card_savedata), 1 * sizeof(card_savedata));
-    if (ret != CARD_ERROR_READY) return ret;
+    if (ret != CARD_RESULT_READY) return ret;
     csum0a = mDoMemCdRWm_TestCheckSumGameData(&save->gamedata[0]);
     csum1a = mDoMemCdRWm_TestCheckSumGameData(&save->gamedata[1]);
     csum2a = mDoMemCdRWm_TestCheckSumGameData(&save->gamedata[2]);
     ret = CARDRead(card, save2, sizeof(card_savedata), 2 * sizeof(card_savedata));
-    if (ret != CARD_ERROR_READY) return ret;
+    if (ret != CARD_RESULT_READY) return ret;
     csum0b = mDoMemCdRWm_TestCheckSumGameData(&save2->gamedata[0]);
     csum1b = mDoMemCdRWm_TestCheckSumGameData(&save2->gamedata[1]);
     csum2b = mDoMemCdRWm_TestCheckSumGameData(&save2->gamedata[2]);
@@ -150,13 +150,13 @@ s32 mDoMemCdRWm_Restore(CARDFileInfo* card, void* dst, u32 size) {
         invalid = TRUE;
     }
     if (!mDoMemCdRWm_CheckCardStat(card))
-        return CARD_ERROR_FATAL_ERROR;
+        return CARD_RESULT_FATAL_ERROR;
 
     if (needsWrite) {
         ret = CARDWrite(card, save, sizeof(card_savedata), 1 * sizeof(card_savedata));
-        if (ret != CARD_ERROR_READY) return ret;
+        if (ret != CARD_RESULT_READY) return ret;
         ret = CARDWrite(card, save, sizeof(card_savedata), 2 * sizeof(card_savedata));
-        if (ret != CARD_ERROR_READY) return ret;
+        if (ret != CARD_RESULT_READY) return ret;
     }
 
     memcpy(dst, save->gamedata, size);
@@ -173,13 +173,13 @@ s32 mDoMemCdRWm_Restore(CARDFileInfo* card, void* dst, u32 size) {
     mDoMemCd_setDataVersion(save->data_version);
     if (!invalid && mDoMemCd_getPictDataPtr() != NULL) {
         ret = CARDRead(card, mDoMemCd_getPictDataPtr(), 3 * 3 * sizeof(card_pictdata), 3 * sizeof(card_savedata));
-        if (ret != CARD_ERROR_READY) return ret;
+        if (ret != CARD_RESULT_READY) return ret;
     }
 
     CARDGetSerialNo(mDoMemCd_getNowSlot(), &serialNo);
     mDoMemCd_setCardSerialNo(serialNo);
 
-    return CARD_ERROR_READY;
+    return CARD_RESULT_READY;
 }
 
 #if VERSION == VERSION_PAL
@@ -188,9 +188,9 @@ s32 mDoMemCdRWm_Restore2(CARDFileInfo* card) {
     card_savedata* save;
     save = (card_savedata*)sTmpBuf;
     ret = CARDRead(card, save, sizeof(card_savedata), 1 * sizeof(card_savedata));
-    if (ret != CARD_ERROR_READY) {
+    if (ret != CARD_RESULT_READY) {
         ret = CARDRead(card, save, sizeof(card_savedata), 2 * sizeof(card_savedata));
-        if (ret != CARD_ERROR_READY) return ret;
+        if (ret != CARD_RESULT_READY) return ret;
     }
     
     if (save->save_count > 4) {
@@ -200,7 +200,7 @@ s32 mDoMemCdRWm_Restore2(CARDFileInfo* card) {
         g_mDoMemCd_control.field_0x165B = save->save_count;
     }
     
-    return CARD_ERROR_READY;
+    return CARD_RESULT_READY;
 }
 #endif
 
@@ -213,23 +213,23 @@ void mDoMemCdRWm_BuildHeader(mDoMemCdRWm_HeaderData* header) {
 #if VERSION == VERSION_PAL
     switch (dComIfGs_getPalLanguage()) {
     case 0:
-        snprintf(header->info, sizeof(header->info), "%d/%d Save Data", cal.month + 1, cal.day_of_month);
+        snprintf(header->info, sizeof(header->info), "%d/%d Save Data", cal.mon + 1, cal.mday);
         break;
     case 1:
-        snprintf(header->info, sizeof(header->info), "%d/%d Spielstand", cal.day_of_month, cal.month + 1);
+        snprintf(header->info, sizeof(header->info), "%d/%d Spielstand", cal.mday, cal.mon + 1);
         break;
     case 2:
-        snprintf(header->info, sizeof(header->info), "Donn%ces de jeu %d/%d", 0xE9, cal.day_of_month, cal.month + 1);
+        snprintf(header->info, sizeof(header->info), "Donn%ces de jeu %d/%d", 0xE9, cal.mday, cal.mon + 1);
         break;
     case 3:
-        snprintf(header->info, sizeof(header->info), "Datos guardados el %d/%d", cal.day_of_month, cal.month + 1);
+        snprintf(header->info, sizeof(header->info), "Datos guardados el %d/%d", cal.mday, cal.mon + 1);
         break;
     case 4:
-        snprintf(header->info, sizeof(header->info), "Dati salvati: %d/%d", cal.day_of_month, cal.month + 1);
+        snprintf(header->info, sizeof(header->info), "Dati salvati: %d/%d", cal.mday, cal.mon + 1);
         break;
     }
 #else
-    snprintf(header->info, sizeof(header->info), HEADER_COMMENT, cal.month + 1, cal.day_of_month);
+    snprintf(header->info, sizeof(header->info), HEADER_COMMENT, cal.mon + 1, cal.mday);
 #endif
     mDoDvdThd_mountArchive_c* cmd = mDoDvdThd_mountArchive_c::create("/res/CardIcon/cardicon.arc", 0, NULL);
     while (!cmd->sync()) ;

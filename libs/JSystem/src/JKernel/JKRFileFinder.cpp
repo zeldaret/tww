@@ -55,13 +55,13 @@ JKRDvdFinder::~JKRDvdFinder() {
 /* 802B6EF4-802B6F90       .text findNextFile__12JKRDvdFinderFv */
 bool JKRDvdFinder::findNextFile() {
     if (mIsAvailable) {
-        DVDDirectoryEntry directoryEntry;
+        DVDDirEntry directoryEntry;
         mIsAvailable = DVDReadDir(&mDvdDirectory, &directoryEntry);
 
         if (mIsAvailable) {
-            mIsFileOrDirectory = directoryEntry.is_directory != 0;
+            mIsFileOrDirectory = directoryEntry.isDir != 0;
             mEntryName = directoryEntry.name;
-            mEntryFileIndex = directoryEntry.entry_number;
+            mEntryFileIndex = directoryEntry.entryNum;
             mEntryId = 0;
 
             // only matches with enum

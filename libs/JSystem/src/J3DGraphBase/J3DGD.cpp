@@ -96,17 +96,6 @@ void J3DGDSetIndTexStageNum(u32 indTevNum) {
     J3DGDWriteBPCmd(indTevNum << 16 | 0x00 << 24);
 }
 
-inline u16 __GDLightID2Index(GXLightID id) {
-    u16 lightIdx = (31 - __cntlzw(id));
-    if (lightIdx > 7)
-        lightIdx = 0;
-    return lightIdx;
-}
-
-inline u16 __GDLightID2Offset(GXLightID id) {
-    return __GDLightID2Index(id) * 0x10;
-}
-
 /* 802D632C-802D6624       .text J3DGDSetLightAttn__F10_GXLightIDffffff */
 void J3DGDSetLightAttn(GXLightID id, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2) {
     J3DGDWriteXFCmdHdr(0x0604 + __GDLightID2Offset(id), 6);
@@ -489,11 +478,11 @@ void J3DGDSetTevOrder(GXTevStageID stage, GXTexCoordID coord1, GXTexMapID map1, 
     J3DGDWriteBPCmd(
         ((map1 & 7) << 0) |
         (r31 << 3) |
-        ((map1 != GX_TEXMAP_NULL && (map1 & GX_TEXMAP_DISABLE) == 0) << 6) |
+        ((map1 != GX_TEXMAP_NULL && (map1 & GX_TEX_DISABLE) == 0) << 6) |
         (c2r[color1 & 0xf] << 7) |
         ((map2 & 7) << 12) |
         (r30 << 15) |
-        ((map2 != GX_TEXMAP_NULL && (map2 & GX_TEXMAP_DISABLE) == 0) << 18) |
+        ((map2 != GX_TEXMAP_NULL && (map2 & GX_TEX_DISABLE) == 0) << 18) |
         (c2r[color2 & 0xf] << 19) |
         ((stage / 2 + 0x28) << 24));
 }
@@ -578,7 +567,7 @@ void J3DGDSetFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ, f32 farZ, GXCo
 void J3DGDSetFogRangeAdj(u8 enabled, u16 center, GXFogAdjTable* pFogAdjTable) {
     if (enabled) {
         for (s32 i = 0; i < 10; i += 2) {
-            J3DGDWriteBPCmd((0xe9 + i / 2) << 24 | pFogAdjTable->fogVals[i + 1] << 12 | pFogAdjTable->fogVals[i] << 0);
+            J3DGDWriteBPCmd((0xe9 + i / 2) << 24 | pFogAdjTable->r[i + 1] << 12 | pFogAdjTable->r[i] << 0);
         }
     }
 

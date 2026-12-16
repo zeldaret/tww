@@ -55,23 +55,23 @@ struct OSMutexQueue {
 };
 
 struct OSThread {
-    OSContext context;
-    OSThreadState state;
-    u16 attributes;
-    s32 suspend_count;
-    OSPriority effective_priority;
-    OSPriority base_priority;
-    void* exit_value;
-    OSThreadQueue* queue;
-    OSThreadLink link;
-    OSThreadQueue join_queue;
-    OSMutex* mutex;
-    OSMutexQueue owned_mutexes;
-    OSThreadLink active_threads_link;
-    u8* stack_base;
-    u32* stack_end;
-    u8* error_code;
-    void* data[2];
+    /* 0x000 */ OSContext context;   
+    /* 0x2C8 */ OSThreadState state;     
+    /* 0x2CA */ u16 attr;      
+    /* 0x2CC */ s32 suspend;   
+    /* 0x2D0 */ OSPriority priority;  
+    /* 0x2D4 */ OSPriority base;
+    /* 0x2D8 */ void* val;                          
+    /* 0x2DC */ OSThreadQueue* queue;     
+    /* 0x2E0 */ OSThreadLink link;                    
+    /* 0x2E8 */ OSThreadQueue queueJoin;              
+    /* 0x2F0 */ OSMutex* mutex;     
+    /* 0x2F4 */ OSMutexQueue queueMutex;              
+    /* 0x2FC */ OSThreadLink linkActive;             
+    /* 0x304 */ u8* stackBase; 
+    /* 0x308 */ u32* stackEnd;  
+    /* 0x30C */ s32 error;
+    /* 0x310 */ void* specific[2];
 };
 
 typedef void (*OSSwitchThreadCallback)(OSThread* from, OSThread* to);

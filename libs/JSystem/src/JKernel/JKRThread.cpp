@@ -44,8 +44,8 @@ JKRThread::JKRThread(u32 stack_size, int message_count, int param_3) : mThreadLi
 JKRThread::JKRThread(OSThread* thread, int message_count) : mThreadListLink(this) {
     mHeap = NULL;
     mThreadRecord = thread;
-    mStackSize = (uintptr_t)thread->stack_end - (uintptr_t)thread->stack_base;
-    mStackMemory = thread->stack_base;
+    mStackSize = (uintptr_t)thread->stackEnd - (uintptr_t)thread->stackBase;
+    mStackMemory = thread->stackBase;
 
     mMessageCount = message_count;
     mMessages = (OSMessage*)JKRGetSystemHeap()->alloc(mMessageCount * sizeof(OSMessage), 4);
