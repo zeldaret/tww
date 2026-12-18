@@ -14,9 +14,9 @@
 #include "stdlib.h"
 #include <new>
 #include "dolphin/base/PPCArch.h"
-#include "dolphin/gx/GX.h"
-#include "dolphin/os/OS.h"
-#include "dolphin/vi/vi.h"
+#include "dolphin/gx.h"
+#include "dolphin/os.h"
+#include "dolphin/vi.h"
 
 struct CallbackObject {
     /* 0x00 */ JUTExceptionUserCallback callback;
@@ -57,11 +57,11 @@ JUTExceptionUserCallback JUTException::sPostUserCallback;
 /* 802C4AC8-802C4BAC       .text __ct__12JUTExceptionFP14JUTDirectPrint */
 JUTException::JUTException(JUTDirectPrint* directPrint) : JKRThread(0x4000, 0x10, 0) {
     mDirectPrint = directPrint;
-    OSSetErrorHandler(EXCEPTION_DSI, (OSErrorHandler)errorHandler);
-    OSSetErrorHandler(EXCEPTION_ISI, (OSErrorHandler)errorHandler);
-    OSSetErrorHandler(EXCEPTION_PROGRAM, (OSErrorHandler)errorHandler);
-    OSSetErrorHandler(EXCEPTION_ALIGNMENT, (OSErrorHandler)errorHandler);
-    OSSetErrorHandler(EXCEPTION_MEMORY_PROTECTION, (OSErrorHandler)errorHandler);
+    OSSetErrorHandler(__OS_EXCEPTION_DSI, (OSErrorHandler)errorHandler);
+    OSSetErrorHandler(__OS_EXCEPTION_ISI, (OSErrorHandler)errorHandler);
+    OSSetErrorHandler(__OS_EXCEPTION_PROGRAM, (OSErrorHandler)errorHandler);
+    OSSetErrorHandler(__OS_EXCEPTION_ALIGNMENT, (OSErrorHandler)errorHandler);
+    OSSetErrorHandler(__OS_EXCEPTION_MEMORY_PROTECTION, (OSErrorHandler)errorHandler);
     setFPException(0);
 
     sPreUserCallback = NULL;
@@ -221,9 +221,9 @@ void JUTException::errorHandler(OSError error, OSContext* context, u32 param_3, 
 void JUTException::setFPException(u32 fpscr_enable_bits) {
     __OSFpscrEnableBits = fpscr_enable_bits;
     if (fpscr_enable_bits) {
-        OSSetErrorHandler(EXCEPTION_FLOATING_POINT_EXCEPTION, (OSErrorHandler)errorHandler);
+        OSSetErrorHandler(__OS_EXCEPTION_FLOATING_POINT_EXCEPTION, (OSErrorHandler)errorHandler);
     } else {
-        OSSetErrorHandler(EXCEPTION_FLOATING_POINT_EXCEPTION, NULL);
+        OSSetErrorHandler(__OS_EXCEPTION_FLOATING_POINT_EXCEPTION, NULL);
     }
 }
 

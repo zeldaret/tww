@@ -1,5 +1,5 @@
-#include "dolphin/dvd/dvdidutils.h"
-#include "dolphin/os/OS.h"
+#include "dolphin/dvd.h"
+#include "dolphin/os.h"
 #include <string.h>
 
 static u32 strnlen(const char* str, u32 maxlen) {
@@ -29,14 +29,14 @@ int DVDCompareDiskID(DVDDiskID* id1, DVDDiskID* id2) {
     ASSERTMSGLINE(64, id1, "DVDCompareDiskID(): Specified id1 is NULL\n");
     ASSERTMSGLINE(65, id2, "DVDCompareDiskID(): Specified id2 is NULL\n");
 
-    game1 = id1->game_name;
-    game2 = id2->game_name;
+    game1 = id1->gameName;
+    game2 = id2->gameName;
     company1 = id1->company;
     company2 = id2->company;
     diskNum1 = id1->disk_number;
     diskNum2 = id2->disk_number;
-    version1 = id1->game_version;
-    version2 = id2->game_version;
+    version1 = id1->gameVersion;
+    version2 = id2->gameVersion;
 
     length = strnlen(game1, sizeof(game1));
     ASSERTMSGLINE(78, length == 0 || length == 4, "DVDCompareDiskID(): Specified game name for id1 is neither NULL nor 4 character long\n");
@@ -53,7 +53,7 @@ int DVDCompareDiskID(DVDDiskID* id1, DVDDiskID* id2) {
     ASSERTMSGLINE(89, version2 == 0xFF || ((version2 / 16) < 10 && version2 % 16 < 10), "DVDCompareDiskID(): Specified version number for id2 is neither 0xff nor a BCD number");
 #endif
 
-    if (id1->game_name[0] != 0 && id2->game_name[0] != 0 && strncmp(id1->game_name, id2->game_name, 4) != 0) {
+    if (id1->gameName[0] != 0 && id2->gameName[0] != 0 && strncmp(id1->gameName, id2->gameName, 4) != 0) {
         return 0;
     }
 
@@ -61,11 +61,11 @@ int DVDCompareDiskID(DVDDiskID* id1, DVDDiskID* id2) {
         return 0;
     }
 
-    if (id1->disk_number != 0xFF && id2->disk_number != 0xFF && id1->disk_number != id2->disk_number) {
+    if (id1->diskNumber != 0xFF && id2->diskNumber != 0xFF && id1->diskNumber != id2->diskNumber) {
         return 0;
     }
 
-    if (id1->game_version != 0xFF && id2->game_version != 0xFF && id1->game_version != id2->game_version) {
+    if (id1->gameVersion != 0xFF && id2->gameVersion != 0xFF && id1->gameVersion != id2->gameVersion) {
         return 0;
     }
 
@@ -83,14 +83,14 @@ DVDDiskID* DVDGenerateDiskID(DVDDiskID* id, const char* game, const char* compan
     memset(id, 0, sizeof(DVDDiskID));
 
     if (game != NULL) {
-        strncpy(id->game_name, game, 4);
+        strncpy(id->gameName, game, 4);
     }
 
     if (company != NULL) {
         strncpy(id->company, company, 2);
     }
 
-    id->disk_number = diskNum;
-    id->game_version = version;
+    id->diskNumber = diskNum;
+    id->gameVersion = version;
     return id;
 }

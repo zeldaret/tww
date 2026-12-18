@@ -3165,12 +3165,12 @@ void dFile_select_c::setSaveData() {
                     field_0x3900[i],
 #if VERSION <= VERSION_JPN
                     "%d.%02d.%02d %02d:%02d:%02d",
-                    time.year, time.month + 1, time.day_of_month,
+                    time.year, time.mon + 1, time.mday,
 #else
                     "%02d/%02d/%d %02d:%02d:%02d",
-                    time.month + 1, time.day_of_month, time.year,
+                    time.mon + 1, time.mday, time.year,
 #endif
-                    time.hours, time.minutes, time.seconds
+                    time.hour, time.min, time.sec
                 );
                 dataNew[i] = 0;
             }

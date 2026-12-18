@@ -1,5 +1,5 @@
 #include "dolphin/os/OSTime.h"
-#include "dolphin/os/OS.h"
+#include "dolphin/os.h"
 
 #define OS_TIME_MONTH_MAX 12
 #define OS_TIME_WEEK_DAY_MAX 7
@@ -89,7 +89,7 @@ static void GetDates(s32 days, OSCalendarTime* cal) {
     s32 totalDays;
     s32* p_days;
     s32 month;
-    cal->week_day = (days + 6) % OS_TIME_WEEK_DAY_MAX;
+    cal->wday = (days + 6) % OS_TIME_WEEK_DAY_MAX;
 
     for (year = days / OS_TIME_YEAR_DAY_MAX;
          days < (totalDays = year * OS_TIME_YEAR_DAY_MAX + GetLeapDays(year));)
@@ -99,15 +99,15 @@ static void GetDates(s32 days, OSCalendarTime* cal) {
 
     days -= totalDays;
     cal->year = year;
-    cal->year_day = days;
+    cal->yday = days;
 
     p_days = IsLeapYear(year) ? LeapYearDays : YearDays;
     month = OS_TIME_MONTH_MAX;
     while (days < p_days[--month]) {
         ;
     }
-    cal->month = month;
-    cal->day_of_month = days - p_days[month] + 1;
+    cal->mon = month;
+    cal->mday = days - p_days[month] + 1;
 }
 
 #define BIAS (2000 * 365 + (2000 + 3) / 4 - (2000 - 1) / 100 + (2000 - 1) / 400)
@@ -122,8 +122,8 @@ void OSTicksToCalendarTime(OSTime ticks, OSCalendarTime* td) {
     if (d < 0) {
         d += OSSecondsToTicks(1);
     }
-    td->microseconds = (int)(OSTicksToMicroseconds(d) % 1000);
-    td->milliseconds = (int)(OSTicksToMilliseconds(d) % 1000);
+    td->usec = (int)(OSTicksToMicroseconds(d) % 1000);
+    td->msec = (int)(OSTicksToMilliseconds(d) % 1000);
 
     ticks -= d;
     days = (int)(OSTicksToSeconds(ticks) / 86400 + BIAS);
@@ -135,8 +135,8 @@ void OSTicksToCalendarTime(OSTime ticks, OSCalendarTime* td) {
 
     GetDates(days, td);
 
-    td->hours = secs / 60 / 60;
-    td->minutes = (secs / 60) % 60;
-    td->seconds = secs % 60;
+    td->hour = secs / 60 / 60;
+    td->min = (secs / 60) % 60;
+    td->sec = secs % 60;
 }
 #pragma dont_inline reset

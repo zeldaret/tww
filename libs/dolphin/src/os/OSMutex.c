@@ -1,5 +1,5 @@
 #include "dolphin/os/OSMutex.h"
-#include "dolphin/os/OS.h"
+#include "dolphin/os.h"
 
 #define PushTail(queue, mutex, link)                                                               \
     do {                                                                                           \
@@ -67,14 +67,14 @@ void OSLockMutex(OSMutex* mutex) {
         if (ownerThread == 0) {
             mutex->thread = currentThread;
             mutex->count++;
-            PushTail(&currentThread->owned_mutexes, mutex, link);
+            PushTail(&currentThread->queueMutex, mutex, link);
             break;
         } else if (ownerThread == currentThread) {
             mutex->count++;
             break;
         } else {
             currentThread->mutex = mutex;
-            __OSPromoteThread(mutex->thread, currentThread->effective_priority);
+            __OSPromoteThread(mutex->thread, currentThread->priority);
             OSSleepThread(&mutex->queue);
             currentThread->mutex = 0;
         }
@@ -87,10 +87,10 @@ void OSUnlockMutex(OSMutex* mutex) {
     OSThread* currentThread = OSGetCurrentThread();
 
     if (mutex->thread == currentThread && --mutex->count == 0) {
-        PopItem(&currentThread->owned_mutexes, mutex, link);
+        PopItem(&currentThread->queueMutex, mutex, link);
         mutex->thread = NULL;
-        if ((s32)currentThread->effective_priority < (s32)currentThread->base_priority) {
-            currentThread->effective_priority = __OSGetEffectivePriority(currentThread);
+        if ((s32)currentThread->priority < (s32)currentThread->base) {
+            currentThread->priority = __OSGetEffectivePriority(currentThread);
         }
 
         OSWakeupThread(&mutex->queue);
@@ -101,8 +101,8 @@ void OSUnlockMutex(OSMutex* mutex) {
 void __OSUnlockAllMutex(OSThread* thread) {
     OSMutex* mutex;
 
-    while (thread->owned_mutexes.head) {
-        PopHead(&thread->owned_mutexes, mutex, link);
+    while (thread->queueMutex.head) {
+        PopHead(&thread->queueMutex, mutex, link);
         mutex->count = 0;
         mutex->thread = NULL;
         OSWakeupThread(&mutex->queue);
@@ -117,7 +117,7 @@ BOOL OSTryLockMutex(OSMutex* mutex) {
     if (mutex->thread == 0) {
         mutex->thread = currentThread;
         mutex->count++;
-        PushTail(&currentThread->owned_mutexes, mutex, link);
+        PushTail(&currentThread->queueMutex, mutex, link);
         locked = TRUE;
     } else if (mutex->thread == currentThread) {
         mutex->count++;
@@ -139,11 +139,11 @@ void OSWaitCond(OSCond* cond, OSMutex* mutex) {
     if (mutex->thread == currentThread) {
         count = mutex->count;
         mutex->count = 0;
-        PopItem(&currentThread->owned_mutexes, mutex, link);
+        PopItem(&currentThread->queueMutex, mutex, link);
         mutex->thread = NULL;
 
-        if (currentThread->effective_priority < (s32)currentThread->base_priority) {
-            currentThread->effective_priority = __OSGetEffectivePriority(currentThread);
+        if (currentThread->priority < (s32)currentThread->base) {
+            currentThread->priority = __OSGetEffectivePriority(currentThread);
         }
 
         OSDisableScheduler();
@@ -190,9 +190,9 @@ BOOL __OSCheckMutex(OSMutex* mutex) {
         if (thread->state != OS_THREAD_STATE_WAITING)
             return FALSE;
 
-        if (thread->effective_priority < priority)
+        if (thread->priority < priority)
             return FALSE;
-        priority = thread->effective_priority;
+        priority = thread->priority;
     }
 
     if (mutex->thread) {
@@ -221,7 +221,7 @@ BOOL __OSCheckDeadLock(OSThread* thread) {
 BOOL __OSCheckMutexes(OSThread* thread) {
     OSMutex* mutex;
 
-    for (mutex = thread->owned_mutexes.head; mutex; mutex = mutex->link.next) {
+    for (mutex = thread->queueMutex.head; mutex; mutex = mutex->link.next) {
         if (mutex->thread != thread)
             return FALSE;
         if (!__OSCheckMutex(mutex))

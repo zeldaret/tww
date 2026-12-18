@@ -1,5 +1,5 @@
-#include "dolphin/dvd/dvdqueue.h"
-#include "dolphin/os/OS.h"
+#include "dolphin/dvd.h"
+#include "dolphin/os.h"
 
 static struct {
     /* 0x00 */ struct DVDCommandBlock * next;
@@ -154,7 +154,7 @@ void DVDDumpWaitingQueue(void) {
             for(q = start->next; q != start; q = q->next) {
                 OSReport("0x%08x: Command: %s ", q, CommandNames[q->command]);
                 if (q->command == 1) {
-                    OSReport("Disk offset: %d, Length: %d, Addr: 0x%08x\n", q->offset, q->length, q->buffer);
+                    OSReport("Disk offset: %d, Length: %d, Addr: 0x%08x\n", q->offset, q->length, q->addr);
                 } else {
                     OSReport("\n");
                 }

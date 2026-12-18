@@ -1,5 +1,5 @@
 #include "dolphin/os/OSReset.h"
-#include "dolphin/os/OS.h"
+#include "dolphin/os.h"
 #include <string.h>
 
 vu16 __VIRegs[59] AT_ADDRESS(0xCC002000);
@@ -116,7 +116,7 @@ inline static void KillThreads(void) {
     OSThread* next;
 
     for (thread = __OSActiveThreadQueue.head; thread; thread = next) {
-        next = thread->active_threads_link.next;
+        next = thread->linkActive.next;
         switch (thread->state) {
         case 1:
         case 4:

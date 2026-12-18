@@ -7,7 +7,7 @@
 
 #include "JSystem/J3DGraphBase/J3DGD.h"
 #include "dolphin/types.h"
-#include "dolphin/os/OS.h"
+#include "dolphin/os.h"
 
 /* 802D5F38-802D60B0       .text J3DGDSetGenMode__FUcUcUcUc11_GXCullMode */
 void J3DGDSetGenMode(u8 texGenNum, u8 colorChanNum, u8 tevNum, u8 indTevNum, GXCullMode cull) {
@@ -94,17 +94,6 @@ void J3DGDSetIndTexStageNum(u32 indTevNum) {
     GDOverflowCheck(10);
     J3DGDWriteBPCmd(0x070000 | 0xFE << 24);
     J3DGDWriteBPCmd(indTevNum << 16 | 0x00 << 24);
-}
-
-inline u16 __GDLightID2Index(GXLightID id) {
-    u16 lightIdx = (31 - __cntlzw(id));
-    if (lightIdx > 7)
-        lightIdx = 0;
-    return lightIdx;
-}
-
-inline u16 __GDLightID2Offset(GXLightID id) {
-    return __GDLightID2Index(id) * 0x10;
 }
 
 /* 802D632C-802D6624       .text J3DGDSetLightAttn__F10_GXLightIDffffff */
@@ -489,11 +478,11 @@ void J3DGDSetTevOrder(GXTevStageID stage, GXTexCoordID coord1, GXTexMapID map1, 
     J3DGDWriteBPCmd(
         ((map1 & 7) << 0) |
         (r31 << 3) |
-        ((map1 != GX_TEXMAP_NULL && (map1 & GX_TEXMAP_DISABLE) == 0) << 6) |
+        ((map1 != GX_TEXMAP_NULL && (map1 & GX_TEX_DISABLE) == 0) << 6) |
         (c2r[color1 & 0xf] << 7) |
         ((map2 & 7) << 12) |
         (r30 << 15) |
-        ((map2 != GX_TEXMAP_NULL && (map2 & GX_TEXMAP_DISABLE) == 0) << 18) |
+        ((map2 != GX_TEXMAP_NULL && (map2 & GX_TEX_DISABLE) == 0) << 18) |
         (c2r[color2 & 0xf] << 19) |
         ((stage / 2 + 0x28) << 24));
 }
@@ -578,7 +567,7 @@ void J3DGDSetFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ, f32 farZ, GXCo
 void J3DGDSetFogRangeAdj(u8 enabled, u16 center, GXFogAdjTable* pFogAdjTable) {
     if (enabled) {
         for (s32 i = 0; i < 10; i += 2) {
-            J3DGDWriteBPCmd((0xe9 + i / 2) << 24 | pFogAdjTable->fogVals[i + 1] << 12 | pFogAdjTable->fogVals[i] << 0);
+            J3DGDWriteBPCmd((0xe9 + i / 2) << 24 | pFogAdjTable->r[i + 1] << 12 | pFogAdjTable->r[i] << 0);
         }
     }
 

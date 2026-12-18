@@ -7,7 +7,7 @@
 
 #include "JSystem/JKernel/JKRHeap.h"
 #include "JSystem/JUtility/JUTAssert.h"
-#include "dolphin/os/OS.h"
+#include "dolphin/os.h"
 #include "dolphin/types.h"
 #include "global.h"
 
@@ -89,7 +89,7 @@ bool JKRHeap::initArena(char** memory, u32* size, int maxHeaps) {
 
     mUserRamStart = ram_start;
     mUserRamEnd = ram_end;
-    mMemorySize = codeStart->memory_size;
+    mMemorySize = codeStart->memorySize;
 
     OSSetArenaLo(ram_end);
     OSSetArenaHi(ram_end);

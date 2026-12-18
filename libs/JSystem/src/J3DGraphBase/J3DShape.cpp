@@ -10,8 +10,7 @@
 #include "JSystem/J3DGraphBase/J3DSys.h"
 #include "JSystem/J3DGraphBase/J3DVertex.h"
 #include "JSystem/J3DGraphBase/J3DGD.h"
-#include "dolphin/gd/GDBase.h"
-#include "dolphin/gd/GDGeometry.h"
+#include "dolphin/gd.h"
 #include "dolphin/types.h"
 
 /* 802DD18C-802DD1FC       .text initialize__8J3DShapeFv */
@@ -56,7 +55,7 @@ u32 J3DShape::countBumpMtxNum() const {
 
 /* 802DD2F0-802DD308       .text J3DLoadCPCmd__FUcUl */
 void J3DLoadCPCmd(u8 cmd, u32 param) {
-    GXCmd1u8(GX_CMD_LOAD_CP_REG);
+    GXCmd1u8(GX_LOAD_CP_REG);
     GXCmd1u8(cmd);
     GXCmd1u32(param);
 }

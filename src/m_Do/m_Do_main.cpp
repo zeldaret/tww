@@ -580,9 +580,9 @@ int main(int argc, const char* argv[]) {
     if (mDoMain::developmentMode < 0) {
         DVDDiskID* disk_id = DVDGetCurrentDiskID();
 
-        if (disk_id->game_version > 0x90) {
+        if (disk_id->gameVersion > 0x90) {
             mDoMain::developmentMode = 1;
-        } else if (disk_id->game_version > 0x80) {
+        } else if (disk_id->gameVersion > 0x80) {
             u32 consoleType = OSGetConsoleType();
             mDoMain::developmentMode = (consoleType >> 0x1C) & 1;
         } else {

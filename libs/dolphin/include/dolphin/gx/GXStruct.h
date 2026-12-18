@@ -2,7 +2,7 @@
 #define GXSTRUCT_H
 
 #include "global.h"
-#include "dolphin/vi/vi.h"
+#include "dolphin/vi.h"
 
 typedef struct _GXColor {
     /* 0x0 */ u8 r;
@@ -29,7 +29,7 @@ typedef struct _GXRenderModeObj {
     /* 0x10 */ u16 viHeight;
     /* 0x14 */ VIXFBMode xFBmode;
     /* 0x18 */ u8 field_rendering;
-    /* 0x19 */ u8 antialiasing;
+    /* 0x19 */ u8 aa;
     /* 0x1A */ u8 sample_pattern[12][2];
     /* 0x32 */ u8 vfilter[7];
 } GXRenderModeObj;
@@ -73,7 +73,7 @@ typedef struct _GXLightObj {
 } GXLightObj;
 
 typedef struct _GXFogAdjTable {
-    /* 0x0 */ u16 fogVals[10];
+    /* 0x0 */ u16 r[10];
 } GXFogAdjTable;
 
 typedef struct _GXFifoObj {

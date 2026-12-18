@@ -1,6 +1,6 @@
 #include "dolphin/os/OSContext.h"
-#include "dolphin/db/db.h"
-#include "dolphin/os/OS.h"
+#include "dolphin/db.h"
+#include "dolphin/os.h"
 #include "dolphin/os/OSUtil.h"
 
 volatile OSContext* __OSCurrentContext AT_ADDRESS(OS_BASE_CACHED | 0x00D4);
@@ -522,7 +522,7 @@ context_is_curr_fpu_context:
 }
 
 void __OSContextInit(void) {
-    __OSSetExceptionHandler(EXCEPTION_FLOATING_POINT, OSSwitchFPUContext);
+    __OSSetExceptionHandler(__OS_EXCEPTION_FLOATING_POINT, OSSwitchFPUContext);
     __OSFPUContext = NULL;
     DBPrintf("FPU-unavailable handler installed\n");
 }
