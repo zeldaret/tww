@@ -134,7 +134,9 @@ bool daNpc_Gk1_c::init_GK1_0() {
 /* 0000058C-00000720       .text createInit__11daNpc_Gk1_cFv */
 bool daNpc_Gk1_c::createInit() {
     bool ret;
-    mEventIdx[0] = dComIfGp_evmng_getEventIdx(l_evn_tbl[0]);
+    for (int i = 0; i < ARRAY_SSIZE(l_evn_tbl); i++) {
+        mEventIdx[i] = dComIfGp_evmng_getEventIdx(l_evn_tbl[i]);
+    }
     mEventCut.setActorInfo2("Gk1", this);
     attention_info.flags = fopAc_Attn_LOCKON_TALK_e | fopAc_Attn_ACTION_SPEAK_e;
     fopAcM_setCullSizeFar(this, 12000.0f / mDoLib_clipper::getFar());
@@ -575,8 +577,31 @@ void daNpc_Gk1_c::privateCut(int i_staffIdx) {
         if (mActIdx == -1) {
             dComIfGp_evmng_cutEnd(i_staffIdx);
         } else {
+#if VERSION == VERSION_DEMO
+            bool temp;
+            if (dComIfGp_evmng_getIsAddvance(i_staffIdx)) {
+                switch (mActIdx) {
+                    case 0:
+                        speedF = speedF;
+                        break;
+                }
+            }
+
+            switch (mActIdx) {
+                case 0:
+                    break;
+                default:
+                    temp = true;
+                    break;
+            }
+
+            if (temp) {
+                dComIfGp_evmng_cutEnd(i_staffIdx);
+            }
+#else
             dComIfGp_evmng_getIsAddvance(i_staffIdx);
             dComIfGp_evmng_cutEnd(i_staffIdx);
+#endif
         }
     }
 }
@@ -913,9 +938,12 @@ BOOL daNpc_Gk1_c::_execute() {
 /* 00002280-000022D4       .text _delete__11daNpc_Gk1_cFv */
 BOOL daNpc_Gk1_c::_delete() {
     if (DEMO_SELECT(mStateIsComplete, true)) {
+#if VERSION == VERSION_DEMO
+        l_HIO.removeHIO();
+#endif
         dComIfG_resDelete(&mPhs, mArcName);
 
-        if (heap && mpMorf) {
+        if (DEMO_SELECT(mpMorf, heap && mpMorf)) {
             mpMorf->stopZelAnime();
         }
     }
@@ -937,8 +965,15 @@ cPhs_State daNpc_Gk1_c::_create() {
     if (!mStateIsComplete) {
         return state;
     }
+#if VERSION == VERSION_DEMO
+    l_HIO.entryHIO("貧乏ム−ルの父");
+#endif
+    fopAcM_ct_Demo(this, daNpc_Gk1_c);
 
     if (!fopAcM_entrySolidHeap(this, CheckCreateHeap, a_siz_tbl[mType])) {
+#if VERSION == VERSION_DEMO
+        mStateIsComplete = false;
+#endif
         return cPhs_ERROR_e;
     }
 
@@ -954,7 +989,7 @@ cPhs_State daNpc_Gk1_c::_create() {
 /* 000027EC-00002AE8       .text bodyCreateHeap__11daNpc_Gk1_cFv */
 BOOL daNpc_Gk1_c::bodyCreateHeap() {
     J3DModelData* a_mdl_dat = (J3DModelData*)dComIfG_getObjectIDRes(mArcName, dRes_ID_GK_BDL_GK_e);
-    JUT_ASSERT(0x611, a_mdl_dat != NULL);
+    JUT_ASSERT(DEMO_SELECT(0x60C, 0x611), a_mdl_dat != NULL);
     mpMorf = new mDoExt_McaMorf(a_mdl_dat, NULL, NULL, NULL, J3DFrameCtrl::EMode_NULL, 1.0f, 0, -1, 1, NULL, 0x80000, 0x11020022);
 
     if (!mpMorf) {
@@ -970,11 +1005,11 @@ BOOL daNpc_Gk1_c::bodyCreateHeap() {
     }
 
     m_hed_jnt_num = a_mdl_dat->getJointName()->getIndex("head");
-    JUT_ASSERT(0x625, m_hed_jnt_num >= 0);
+    JUT_ASSERT(DEMO_SELECT(0x620, 0x625), m_hed_jnt_num >= 0);
     m_bbone_jnt_num = a_mdl_dat->getJointName()->getIndex("backbone");
-    JUT_ASSERT(0x627, m_bbone_jnt_num >= 0);
+    JUT_ASSERT(DEMO_SELECT(0x622, 0x627), m_bbone_jnt_num >= 0);
     m_nck_jnt_num = a_mdl_dat->getJointName()->getIndex("neck");
-    JUT_ASSERT(0x629, m_nck_jnt_num >= 0);
+    JUT_ASSERT(DEMO_SELECT(0x624, 0x629), m_nck_jnt_num >= 0);
 
     mpMorf->getModel()->getModelData()->getJointNodePointer(m_hed_jnt_num)->setCallBack(nodeCB_Head);
     mpMorf->getModel()->getModelData()->getJointNodePointer(m_bbone_jnt_num)->setCallBack(nodeCB_BackBone);
@@ -987,7 +1022,7 @@ BOOL daNpc_Gk1_c::bodyCreateHeap() {
 /* 00002AE8-00002BA8       .text itemCreateHeap__11daNpc_Gk1_cFv */
 BOOL daNpc_Gk1_c::itemCreateHeap() {
     J3DModelData* a_mdl_dat = (J3DModelData*)dComIfG_getObjectIDRes(mArcName, dRes_ID_GK_BDL_GK_HAIR_e);
-    JUT_ASSERT(0x63E, a_mdl_dat != NULL);
+    JUT_ASSERT(DEMO_SELECT(0x639, 0x63E), a_mdl_dat != NULL);
     mpHairModel = mDoExt_J3DModel__create(a_mdl_dat, 0x80000, 0x11000022);
     if (mpHairModel == NULL) {
         return FALSE;
@@ -998,7 +1033,7 @@ BOOL daNpc_Gk1_c::itemCreateHeap() {
 /* 00002BA8-00002C68       .text hat_CreateHeap__11daNpc_Gk1_cFv */
 BOOL daNpc_Gk1_c::hat_CreateHeap() {
     J3DModelData* a_mdl_dat = (J3DModelData*)dComIfG_getObjectIDRes(mArcName, dRes_ID_GK_BDL_GK_HAT_e);
-    JUT_ASSERT(0x64E, a_mdl_dat != NULL);
+    JUT_ASSERT(DEMO_SELECT(0x649, 0x64E), a_mdl_dat != NULL);
     mpHatModel = mDoExt_J3DModel__create(a_mdl_dat, 0x80000, 0x11000022);
     if (mpHatModel == NULL) {
         return FALSE;
