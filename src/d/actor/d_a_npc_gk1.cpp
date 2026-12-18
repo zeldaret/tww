@@ -68,8 +68,8 @@ void daNpc_Gk1_c::_nodeCB_Head(J3DNode* i_node, J3DModel* i_pModel) {
     s32 jointIdx = ((J3DJoint*)(i_node))->getJntNo();
     mDoMtx_stack_c::copy(i_pModel->getAnmMtx(jointIdx));
 
-    mDoMtx_stack_c::multVecZero(&field_0x758);
-    mDoMtx_stack_c::multVec(&a_eye_pos_off, &field_0x734);
+    mDoMtx_stack_c::multVecZero(&mHeadPos);
+    mDoMtx_stack_c::multVec(&a_eye_pos_off, &mEyePos);
     cMtx_copy(mDoMtx_stack_c::get(), J3DSys::mCurrentMtx);
     i_pModel->setAnmMtx(jointIdx, mDoMtx_stack_c::get());
 }
@@ -145,7 +145,7 @@ bool daNpc_Gk1_c::createInit() {
     attention_info.distances[fopAc_Attn_TYPE_TALK_e] = 0xA9;
     attention_info.distances[fopAc_Attn_TYPE_SPEAK_e] = 0xA9;
     gravity = -4.5f;
-    field_0x7AD = 5;
+    mAnmNum = 5;
 
     switch (mSpecificType) {
         case 0:
@@ -180,9 +180,9 @@ void daNpc_Gk1_c::play_animation() {
         mtrlSndId = dComIfG_Bgsp()->GetMtrlSndId(mObjAcch.m_gnd);
     }
 
-    field_0x79C = mpMorf->play(&eyePos, mtrlSndId, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
+    mbMorfAnimStopped = mpMorf->play(&eyePos, mtrlSndId, dComIfGp_getReverb(fopAcM_GetRoomNo(this)));
     if (mpMorf->getFrame() < mFrame) {
-        field_0x79C = 1;
+        mbMorfAnimStopped = 1;
     }
     mFrame = mpMorf->getFrame();
 }
@@ -194,16 +194,16 @@ void daNpc_Gk1_c::setMtx(bool i_param1) {
     mDoMtx_stack_c::ZXYrotM(field_0x726);
     mpMorf->getModel()->setBaseTRMtx(mDoMtx_stack_c::get());
     mpMorf->calc();
-    if (field_0x6D0 != NULL) {
+    if (mpHairModel != NULL) {
         mDoMtx_stack_c::copy(mpMorf->getModel()->getAnmMtx(m_hed_jnt_num));
-        field_0x6D0->setBaseTRMtx(mDoMtx_stack_c::get());
-        field_0x6D0->calc();
+        mpHairModel->setBaseTRMtx(mDoMtx_stack_c::get());
+        mpHairModel->calc();
     }
 
-    if (field_0x6D4 != NULL) {
+    if (mpHatModel != NULL) {
         mDoMtx_stack_c::copy(mpMorf->getModel()->getAnmMtx(m_hed_jnt_num));
-        field_0x6D4->setBaseTRMtx(mDoMtx_stack_c::get());
-        field_0x6D4->calc();
+        mpHatModel->setBaseTRMtx(mDoMtx_stack_c::get());
+        mpHatModel->calc();
     }
 
     setAttention(i_param1);
@@ -234,9 +234,9 @@ bool daNpc_Gk1_c::setBtp(s8 i_idx, bool i_modify) {
     int resID = btpResID(i_idx);
     J3DAnmTexPattern* a_btp = (J3DAnmTexPattern*)dComIfG_getObjectIDRes(mArcName, resID);
     JUT_ASSERT(0x1C3, a_btp != NULL);
-    field_0x7AC = i_idx;
+    mBtpNum = i_idx;
     mBtpAnmFrame = 0;
-    field_0x6F6 = 0;
+    mBlinkTimer = 0;
 
     return mBtpAnm.init(model->getModelData(), a_btp, J3DFrameCtrl::EMode_RESET, 0, 1.0f, 0, -1, i_modify, 0) != 0;
 }
@@ -249,13 +249,13 @@ bool daNpc_Gk1_c::init_texPttrnAnm(s8 i_idx, bool i_modify) {
 /* 00000A7C-00000B18       .text play_btp_anm__11daNpc_Gk1_cFv */
 void daNpc_Gk1_c::play_btp_anm() {
     u16 frame = mBtpAnm.getBtpAnm()->getFrameMax() & 0xff;
-    if (field_0x7AC != 0 || cLib_calcTimer(&field_0x6F6) == 0) {
+    if (mBtpNum != 0 || cLib_calcTimer(&mBlinkTimer) == 0) {
         mBtpAnmFrame++;
         if ((u16)mBtpAnmFrame >= frame) {
-            if (field_0x7AC != 0) {
+            if (mBtpNum != 0) {
                 mBtpAnmFrame = frame;
             } else {
-                field_0x6F6 = cLib_getRndValue(0x3c, 0x5a);
+                mBlinkTimer = cLib_getRndValue(0x3c, 0x5a);
                 mBtpAnmFrame = 0;
             }
         }
@@ -265,12 +265,12 @@ void daNpc_Gk1_c::play_btp_anm() {
 /* 00000B18-00000BB4       .text setAnm_anm__11daNpc_Gk1_cFPQ211daNpc_Gk1_c9anm_prm_c */
 void daNpc_Gk1_c::setAnm_anm(daNpc_Gk1_c::anm_prm_c* i_param1) {
     s8 temp = i_param1->mAnmNum;
-    if (temp < 0 || field_0x7AD == temp) {
+    if (temp < 0 || mAnmNum == temp) {
         return;
     }
     dNpc_setAnmIDRes(mpMorf, i_param1->mLoopMode, i_param1->mMorf, i_param1->mSpeed, bckResID(temp), -1, mArcName);
-    field_0x7AD = i_param1->mAnmNum;
-    field_0x79C = 0;
+    mAnmNum = i_param1->mAnmNum;
+    mbMorfAnimStopped = 0;
     field_0x79D = 0;
     mFrame = 0.0f;
 }
@@ -294,16 +294,16 @@ void daNpc_Gk1_c::ctrlAnmTag() {
 
 /* 00000C28-00000C68       .text chngAnmAtr__11daNpc_Gk1_cFUc */
 void daNpc_Gk1_c::chngAnmAtr(u8 i_param1) {
-    if (i_param1 == field_0x7AA || i_param1 > 5) {
+    if (i_param1 == mAnmAtr || i_param1 > 5) {
         return;
     }
-    field_0x7AA = i_param1;
+    mAnmAtr = i_param1;
     setAnm_ATR();
 }
 
 /* 00000C68-00000C74       .text ctrlAnmAtr__11daNpc_Gk1_cFv */
 void daNpc_Gk1_c::ctrlAnmAtr() {
-    if (field_0x7AA == (s8)5) {
+    if (mAnmAtr == (s8)5) {
         return;
     }
 }
@@ -315,8 +315,8 @@ void daNpc_Gk1_c::setAnm_ATR() {
                                                        { 2, 0, 0, 8.0f, 1.0f, 2 },
                                                        { 3, 0, 0, 8.0f, 1.0f, 2 },
                                                        { 4, 0, 0, 8.0f, 1.0f, 2 } };
-    init_texPttrnAnm(a_anm_prm_tbl[field_0x7AA].mBtpNum, true);
-    setAnm_anm(&a_anm_prm_tbl[field_0x7AA]);
+    init_texPttrnAnm(a_anm_prm_tbl[mAnmAtr].mBtpNum, true);
+    setAnm_anm(&a_anm_prm_tbl[mAnmAtr]);
 }
 
 /* 00000CD8-00000D94       .text anmAtr__11daNpc_Gk1_cFUs */
@@ -329,9 +329,9 @@ void daNpc_Gk1_c::anmAtr(u16 i_msgStatus) {
                     field_0x7B5++;
                 }
                 u8 tagInfo = dComIfGp_getMesgAnimeTagInfo();
-                if (tagInfo != 0xFF && tagInfo != field_0x7AB) {
+                if (tagInfo != 0xFF && tagInfo != mAnmTag) {
                     dComIfGp_clearMesgAnimeTagInfo();
-                    field_0x7AB = tagInfo;
+                    mAnmTag = tagInfo;
                     chngAnmTag();
                 }
                 break;
@@ -438,12 +438,12 @@ void daNpc_Gk1_c::checkOrder() {
     if (eventInfo.checkCommandDemoAccrpt()) {
         if (dComIfGp_evmng_startCheck(mEventIdx[field_0x786]) && mTalkOrder >= 3) {
             mTalkOrder = 0;
-            field_0x7AA = -1;
-            field_0x7AB = -1;
+            mAnmAtr = -1;
+            mAnmTag = -1;
         }
     } else if (eventInfo.checkCommandTalk() && (mTalkOrder == 1 || mTalkOrder == 2)) {
         mTalkOrder = 0;
-        field_0x7A5 = true;
+        mbTalking = true;
     }
 }
 
@@ -545,20 +545,20 @@ void daNpc_Gk1_c::setAttention(bool i_param1) {
     if (field_0x780 == 0 && !i_param1) {
         return;
     }
-    eyePos.set(field_0x734.x, field_0x734.y, field_0x734.z);
+    eyePos.set(mEyePos.x, mEyePos.y, mEyePos.z);
 }
 
 /* 00001494-0000151C       .text decideType__11daNpc_Gk1_cFi */
 bool daNpc_Gk1_c::decideType(int i_param1) {
     bool ret;
-    if (field_0x7B2 > 0) {
+    if (mType > 0) {
         ret = true;
     } else {
-        field_0x7B2 = 1;
+        mType = 1;
         mSpecificType = 0;
         strcpy(mArcName, "Gk");
         ret = false;
-        if ((field_0x7B2 != -1) && (mSpecificType != -1)) {
+        if ((mType != -1) && (mSpecificType != -1)) {
             ret = true;
         }
     }
@@ -584,8 +584,8 @@ void daNpc_Gk1_c::privateCut(int i_staffIdx) {
 /* 000015BC-000015E0       .text endEvent__11daNpc_Gk1_cFv */
 void daNpc_Gk1_c::endEvent() {
     dComIfGp_event_reset();
-    field_0x7AA = -1;
-    field_0x7AB = -1;
+    mAnmAtr = -1;
+    mAnmTag = -1;
 }
 
 /* 000015E0-00001618       .text isEventEntry__11daNpc_Gk1_cFv */
@@ -608,11 +608,11 @@ void daNpc_Gk1_c::event_proc(int i_staffIdx) {
 bool daNpc_Gk1_c::set_action(ActionFunc i_action, void* i_param2) {
     if (mCurrActionFunc != i_action) {
         if (mCurrActionFunc != 0) {
-            field_0x7B4 = 9;
+            mActionPhase = 9;
             (this->*mCurrActionFunc)(i_param2);
         }
         mCurrActionFunc = i_action;
-        field_0x7B4 = 0;
+        mActionPhase = 0;
         (this->*mCurrActionFunc)(i_param2);
     }
     return true;
@@ -632,10 +632,10 @@ void daNpc_Gk1_c::setStt(s8 i_status) {
             break;
         case 2:
             mTalkOrder = 0;
-            field_0x7AA = -1;
-            field_0x7AB = -1;
+            mAnmAtr = -1;
+            mAnmTag = -1;
             field_0x7B5 = 0;
-            field_0x7B0 = status;
+            mPrevStatus = status;
             break;
     }
     setAnm();
@@ -659,9 +659,9 @@ BOOL daNpc_Gk1_c::wait_1() {
     f32 dist = (current.pos - dComIfGp_getPlayer(0)->current.pos).absXZ();
     field_0x7A7 = dist > 300.0f;
     if (field_0x7A7 != 0) {
-        cLib_addCalcAngleS(&current.angle.y, field_0x720.y, 4, 0x800, 0x80);
+        cLib_addCalcAngleS(&current.angle.y, mInitialAngle.y, 4, 0x800, 0x80);
     }
-    if (field_0x7A5 != 0) {
+    if (mbTalking) {
         if (chk_talk()) {
             setStt(2);
             mLookBackState = 1;
@@ -691,10 +691,10 @@ BOOL daNpc_Gk1_c::talk_1() {
         return TRUE;
     }
     switch (mpCurrMsg->mStatus) {
-        case 6:
-        case 2:
+        case fopMsgStts_MSG_TYPING_e:
+        case fopMsgStts_BOX_OPENING_e:
             break;
-        case 19:
+        case fopMsgStts_MSG_DESTROYED_e:
             switch (mCurrMsgNo) {
                 case 0x28A5:
                     dComIfGs_onEventBit(dSv_event_flag_c::UNK_1680);
@@ -704,8 +704,8 @@ BOOL daNpc_Gk1_c::talk_1() {
                     break;
             }
             mItemNo = 0xFF;
-            field_0x7A5 = false;
-            setStt(field_0x7B0);
+            mbTalking = false;
+            setStt(mPrevStatus);
             field_0x790 = cLib_getRndValue(0xF, 0x1E);
             endEvent();
             break;
@@ -714,12 +714,12 @@ BOOL daNpc_Gk1_c::talk_1() {
 }
 
 /* 00001C74-00001D30       .text wait_action1__11daNpc_Gk1_cFPv */
-int daNpc_Gk1_c::wait_action1(void*) {
-    switch (field_0x7B4) {
+BOOL daNpc_Gk1_c::wait_action1(void*) {
+    switch (mActionPhase) {
         case 0:
             setStt(1);
             field_0x7A7 = true;
-            field_0x7B4++;
+            mActionPhase++;
             break;
         case 1:
         case 2:
@@ -736,19 +736,19 @@ int daNpc_Gk1_c::wait_action1(void*) {
         case 9:
             break;
     }
-    return 1;
+    return TRUE;
 }
 
 /* 00001D30-00001E70       .text demo__11daNpc_Gk1_cFv */
 u8 daNpc_Gk1_c::demo() {
 
     if (demoActorID == 0) {
-        if (field_0x7A8) {
-            field_0x7A8 = false;
+        if (mbInDemo) {
+            mbInDemo = false;
         }
     } else {
-        if (!field_0x7A8) {
-            field_0x7A8 = true;
+        if (!mbInDemo) {
+            mbInDemo = true;
             field_0x7A1 = false;
             m_jnt.setHead_y(0);
             m_jnt.setHead_x(0);
@@ -770,7 +770,7 @@ u8 daNpc_Gk1_c::demo() {
         btp = demo_actor->getP_BtpData(mArcName);
         if (btp != NULL) {
             mBtpAnm.init(mpMorf->getModel()->getModelData(), btp, 1, 0, 1.0f, 0, -1, true, 0);
-            field_0x7AC = 1;
+            mBtpNum = 1;
             mBtpAnmFrame = 0;
         }
         dDemo_setDemoData(
@@ -780,7 +780,7 @@ u8 daNpc_Gk1_c::demo() {
             mArcName
         );
     }
-    return field_0x7A8;
+    return mbInDemo;
 }
 
 /* 00001E70-00001F48       .text shadowDraw__11daNpc_Gk1_cFv */
@@ -803,11 +803,11 @@ void daNpc_Gk1_c::shadowDraw() {
         dDlst_shadowControl_c::getSimpleTex()
     );
     if (mShadowId) {
-        if (field_0x6D0 != NULL) {
-            dComIfGd_addRealShadow(mShadowId, field_0x6D0);
+        if (mpHairModel != NULL) {
+            dComIfGd_addRealShadow(mShadowId, mpHairModel);
         }
-        if (field_0x6D4 != NULL) {
-            dComIfGd_addRealShadow(mShadowId, field_0x6D4);
+        if (mpHatModel != NULL) {
+            dComIfGd_addRealShadow(mShadowId, mpHatModel);
         }
     }
 }
@@ -827,13 +827,13 @@ BOOL daNpc_Gk1_c::_draw() {
     mpMorf->entryDL();
     mBtpAnm.remove(modelData);
 
-    if (field_0x6D0 != NULL) {
-        g_env_light.setLightTevColorType(field_0x6D0, &tevStr);
-        mDoExt_modelEntryDL(field_0x6D0);
+    if (mpHairModel != NULL) {
+        g_env_light.setLightTevColorType(mpHairModel, &tevStr);
+        mDoExt_modelEntryDL(mpHairModel);
     }
-    if (field_0x6D4 != NULL) {
-        g_env_light.setLightTevColorType(field_0x6D4, &tevStr);
-        mDoExt_modelEntryDL(field_0x6D4);
+    if (mpHatModel != NULL) {
+        g_env_light.setLightTevColorType(mpHatModel, &tevStr);
+        mDoExt_modelEntryDL(mpHatModel);
     }
 
     shadowDraw();
@@ -849,10 +849,10 @@ BOOL daNpc_Gk1_c::_draw() {
 
 /* 00002064-00002280       .text _execute__11daNpc_Gk1_cFv */
 BOOL daNpc_Gk1_c::_execute() {
-    if (!field_0x7A3) {
-        field_0x714 = current.pos;
-        field_0x720 = current.angle;
-        field_0x7A3 = 1;
+    if (!mbRanExecute) {
+        mInitialPos = current.pos;
+        mInitialAngle = current.angle;
+        mbRanExecute = true;
     }
 
     m_jnt.setParam(
@@ -904,7 +904,7 @@ BOOL daNpc_Gk1_c::_execute() {
     tevStr.mEnvrIdxOverride = dComIfG_Bgsp()->GetPolyColor(mObjAcch.m_gnd);
     setMtx(false);
 
-    if (!field_0x7A8) {
+    if (!mbInDemo) {
         setCollision(90.0f, 200.0f);
     }
     return TRUE;
@@ -912,7 +912,7 @@ BOOL daNpc_Gk1_c::_execute() {
 
 /* 00002280-000022D4       .text _delete__11daNpc_Gk1_cFv */
 BOOL daNpc_Gk1_c::_delete() {
-    if (DEMO_SELECT(mStateIsComplaete, true)) {
+    if (DEMO_SELECT(mStateIsComplete, true)) {
         dComIfG_resDelete(&mPhs, mArcName);
 
         if (heap && mpMorf) {
@@ -938,14 +938,14 @@ cPhs_State daNpc_Gk1_c::_create() {
         return state;
     }
 
-    if (!fopAcM_entrySolidHeap(this, CheckCreateHeap, a_siz_tbl[field_0x7B2])) {
+    if (!fopAcM_entrySolidHeap(this, CheckCreateHeap, a_siz_tbl[mType])) {
         return cPhs_ERROR_e;
     }
 
     fopAcM_SetMtx(this, this->mpMorf->getModel()->getBaseTRMtx());
     fopAcM_setCullSizeBox(this, -90.0f, -20.0f, -80.0f, 90.0f, 200.0f, 80.0f);
 
-    if (createInit() == 0) {
+    if (!createInit()) {
         return cPhs_ERROR_e;
     }
     return state;
@@ -988,8 +988,8 @@ BOOL daNpc_Gk1_c::bodyCreateHeap() {
 BOOL daNpc_Gk1_c::itemCreateHeap() {
     J3DModelData* a_mdl_dat = (J3DModelData*)dComIfG_getObjectIDRes(mArcName, dRes_ID_GK_BDL_GK_HAIR_e);
     JUT_ASSERT(0x63E, a_mdl_dat != NULL);
-    field_0x6D0 = mDoExt_J3DModel__create(a_mdl_dat, 0x80000, 0x11000022);
-    if (field_0x6D0 == NULL) {
+    mpHairModel = mDoExt_J3DModel__create(a_mdl_dat, 0x80000, 0x11000022);
+    if (mpHairModel == NULL) {
         return FALSE;
     }
     return TRUE;
@@ -999,8 +999,8 @@ BOOL daNpc_Gk1_c::itemCreateHeap() {
 BOOL daNpc_Gk1_c::hat_CreateHeap() {
     J3DModelData* a_mdl_dat = (J3DModelData*)dComIfG_getObjectIDRes(mArcName, dRes_ID_GK_BDL_GK_HAT_e);
     JUT_ASSERT(0x64E, a_mdl_dat != NULL);
-    field_0x6D4 = mDoExt_J3DModel__create(a_mdl_dat, 0x80000, 0x11000022);
-    if (field_0x6D4 == NULL) {
+    mpHatModel = mDoExt_J3DModel__create(a_mdl_dat, 0x80000, 0x11000022);
+    if (mpHatModel == NULL) {
         return FALSE;
     }
     return TRUE;
