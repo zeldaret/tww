@@ -37,6 +37,8 @@ public:
 }; // Size: 0x28
 
 static daNpc_Gk1_HIO_c l_HIO;
+static fopAc_ac_c* l_check_inf[20];
+static int l_check_wrk;
 
 /* 000000EC-00000150       .text __ct__15daNpc_Gk1_HIO_cFv */
 daNpc_Gk1_HIO_c::daNpc_Gk1_HIO_c() {
@@ -133,7 +135,7 @@ bool daNpc_Gk1_c::init_GK1_0() {
 bool daNpc_Gk1_c::createInit() {
     bool ret;
     mEventIdx[0] = dComIfGp_evmng_getEventIdx(l_evn_tbl[0]);
-    mEventCut.setActorInfo2("Hi1", this);
+    mEventCut.setActorInfo2("Gk1", this);
     attention_info.flags = fopAc_Attn_LOCKON_TALK_e | fopAc_Attn_ACTION_SPEAK_e;
     fopAcM_setCullSizeFar(this, 12000.0f / mDoLib_clipper::getFar());
     switch (mSpecificType) {
@@ -158,7 +160,7 @@ bool daNpc_Gk1_c::createInit() {
 
     field_0x726 = current.angle;
     shape_angle = field_0x726;
-    mStts.Init(-1, -1, this);
+    mStts.Init(0xFF, 0xFF, this);
     mCyl.SetStts(&mStts);
     mCyl.Set(dNpc_cyl_src);
     mObjAcch.CrrPos(*dComIfG_Bgsp());
@@ -565,7 +567,7 @@ bool daNpc_Gk1_c::decideType(int i_param1) {
 
 /* 0000151C-000015BC       .text privateCut__11daNpc_Gk1_cFi */
 void daNpc_Gk1_c::privateCut(int i_staffIdx) {
-    static char* a_cut_tbl[] = { "DUMMY" };
+    static char* a_cut_tbl[] = { "dummy" };
 
     if (i_staffIdx != -1) {
         mActIdx = dComIfGp_evmng_getMyActIdx(i_staffIdx, a_cut_tbl, ARRAY_SIZE(a_cut_tbl), TRUE, 0);
@@ -641,7 +643,15 @@ void daNpc_Gk1_c::setStt(s8 i_status) {
 
 /* 000017C8-000019E0       .text chk_attn__11daNpc_Gk1_cFv */
 bool daNpc_Gk1_c::chk_attn() {
-    /* Nonmatching */
+    f32 dist = (current.pos - dComIfGp_getPlayer(0)->current.pos).absXZ();
+    f32 dy = current.pos.y - dComIfGp_getPlayer(0)->current.pos.y;
+    s16 angle = cLib_targetAngleY(&current.pos, &dComIfGp_getPlayer(0)->current.pos) - current.angle.y;
+
+    if (mLookBackState == 1) {
+        return dist < 200.0f && abs(angle) / 182.04444885253906f < 90.0f && std::fabsf(dy) < 300.0f;
+    } else {
+        return dist < 200.0f && abs(angle) / 182.04444885253906f < 60.0f && std::fabsf(dy) < 300.0f;
+    }
 }
 
 /* 000019E0-00001B74       .text wait_1__11daNpc_Gk1_cFv */
@@ -829,6 +839,11 @@ BOOL daNpc_Gk1_c::_draw() {
     shadowDraw();
     dSnap_RegistFig(DSNAP_TYPE_NPC_GK1, this, 1.0f, 1.0f, 1.0f);
 
+    // Debug:
+    (GXColor){ 0xFF, 0x00, 0x00, 0x80 };
+    (GXColor){ 0x00, 0x00, 0xFF, 0x80 };
+    (GXColor){ 0xFF, 0xFF, 0x00, 0x80 };
+
     return TRUE;
 }
 
@@ -956,7 +971,7 @@ BOOL daNpc_Gk1_c::bodyCreateHeap() {
 
     m_hed_jnt_num = a_mdl_dat->getJointName()->getIndex("head");
     JUT_ASSERT(0x625, m_hed_jnt_num >= 0);
-    m_bbone_jnt_num = a_mdl_dat->getJointName()->getIndex("backbone1");
+    m_bbone_jnt_num = a_mdl_dat->getJointName()->getIndex("backbone");
     JUT_ASSERT(0x627, m_bbone_jnt_num >= 0);
     m_nck_jnt_num = a_mdl_dat->getJointName()->getIndex("neck");
     JUT_ASSERT(0x629, m_nck_jnt_num >= 0);
