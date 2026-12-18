@@ -184,7 +184,7 @@ void J2DScreen::drawSelf(f32 x, f32 y, Mtx* pMtx) {
     JUtility::TColor colorAlpha((color & 0xFFFFFF00) | alpha);
     color = colorAlpha;
 
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRC_ALPHA, GX_BL_INV_SRC_ALPHA, GX_LO_SET);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_SET);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(0.0f, 0.0f, 0.0f);

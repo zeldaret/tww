@@ -18,7 +18,7 @@
 #include "m_Do/m_Do_graphic.h"
 #include "dolphin/os/OSMessage.h"
 #include "dolphin/base/PPCArch.h"
-#include "dolphin/ai/ai.h"
+#include "dolphin/ai.h"
 #include "JSystem/JAudio/JASAiCtrl.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
 
@@ -3906,7 +3906,7 @@ static void daMP_THPPlayerStop() {
         VISetPostRetraceCallback(daMP_OldVIPostCallback);
 
         if (daMP_ActivePlayer.onMemory == 0) {
-            DVDCancel(&daMP_ActivePlayer.fileInfo.block);
+            DVDCancel(&daMP_ActivePlayer.fileInfo.cb);
             daMP_ReadThreadCancel();
         }
 

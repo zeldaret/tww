@@ -7,7 +7,7 @@
 #include "m_Do/m_Do_printf.h"
 #include "stdio.h"
 #include "dolphin/base/PPCArch.h"
-#include "dolphin/os/OS.h"
+#include "dolphin/os.h"
 
 u8 __OSReport_disable;
 u8 __OSReport_Error_disable;
@@ -34,7 +34,7 @@ int OSGetActiveThreadID(OSThread* thread) {
     OSThread* r31;
     int id = -1;
     BOOL enable = OSDisableInterrupts();
-    for (r31 = OS_THREAD_QUEUE.head; r31; r31 = r31->active_threads_link.next, id++) {
+    for (r31 = OS_THREAD_QUEUE.head; r31; r31 = r31->linkActive.next, id++) {
         if (r31 == thread) {
             break;
         }

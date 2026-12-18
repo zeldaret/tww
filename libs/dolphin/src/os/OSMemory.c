@@ -1,5 +1,5 @@
 #include "dolphin/os/OSMemory.h"
-#include "dolphin/os/OS.h"
+#include "dolphin/os.h"
 
 #define TRUNC(n, a) (((u32)(n)) & ~((a)-1))
 #define ROUND(n, a) (((u32)(n) + (a)-1) & ~((a)-1))
@@ -28,13 +28,13 @@ static void MEMIntrruptHandler(__OSInterrupt interrupt, OSContext* context) {
     addr = (((u32)__MEMRegs[0x12] & 0x3ff) << 16) | __MEMRegs[0x11];
     __MEMRegs[0x10] = 0;
 
-    if (__OSErrorTable[EXCEPTION_MEMORY_PROTECTION]) {
-        __OSErrorTable[EXCEPTION_MEMORY_PROTECTION](EXCEPTION_MEMORY_PROTECTION, context, cause,
+    if (__OSErrorTable[__OS_EXCEPTION_MEMORY_PROTECTION]) {
+        __OSErrorTable[__OS_EXCEPTION_MEMORY_PROTECTION](__OS_EXCEPTION_MEMORY_PROTECTION, context, cause,
                                                     addr);
         return;
     }
 
-    __OSUnhandledException(EXCEPTION_MEMORY_PROTECTION, context, cause, addr);
+    __OSUnhandledException(__OS_EXCEPTION_MEMORY_PROTECTION, context, cause, addr);
 }
 
 void OSProtectRange(u32 chan, void* addr, u32 nBytes, u32 control) {

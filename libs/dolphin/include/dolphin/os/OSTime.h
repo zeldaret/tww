@@ -14,16 +14,16 @@ typedef u32 OSTick;
 OSTime OS_SYSTEM_TIME AT_ADDRESS(0x800030D8);
 
 typedef struct OSCalendarTime {
-    /* 0x00 */ s32 seconds;
-    /* 0x04 */ s32 minutes;
-    /* 0x08 */ s32 hours;
-    /* 0x0C */ s32 day_of_month;
-    /* 0x10 */ s32 month;
-    /* 0x14 */ s32 year;
-    /* 0x18 */ s32 week_day;
-    /* 0x1C */ s32 year_day;
-    /* 0x20 */ s32 milliseconds;
-    /* 0x24 */ s32 microseconds;
+    /* 0x00 */ int sec;
+    /* 0x04 */ int min;
+    /* 0x08 */ int hour;
+    /* 0x0C */ int mday;
+    /* 0x10 */ int mon;
+    /* 0x14 */ int year;
+    /* 0x18 */ int wday;
+    /* 0x1C */ int yday;
+    /* 0x20 */ int msec;
+    /* 0x24 */ int usec;
 } OSCalendarTime;
 
 OSTime OSGetTime(void);

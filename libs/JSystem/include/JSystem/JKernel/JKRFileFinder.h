@@ -1,7 +1,7 @@
 #ifndef JKRFILEFINDER_H
 #define JKRFILEFINDER_H
 
-#include "dolphin/dvd/dvd.h"
+#include "dolphin/dvd.h"
 
 class JKRFileFinder {
 public:
@@ -52,7 +52,7 @@ public:
     /* vt[3] */ virtual bool findNextFile(void); /* override */
 
 private:
-    /* 0x14 */ DVDDirectory mDvdDirectory;
+    /* 0x14 */ DVDDir mDvdDirectory;
     /* 0x20 */ bool mDvdIsOpen;
     /* 0x21 */ u8 field_0x21[3];
 };

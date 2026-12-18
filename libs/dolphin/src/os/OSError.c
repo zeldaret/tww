@@ -1,8 +1,8 @@
 #include "dolphin/os/OSError.h"
 #include "dolphin/base/PPCArch.h"
 #include "dolphin/dsp.h"
-#include "dolphin/dvd/dvdlow.h"
-#include "dolphin/os/OS.h"
+#include "dolphin/dvd.h"
+#include "dolphin/os.h"
 
 OSThread* __OSCurrentThread AT_ADDRESS(OS_BASE_CACHED | 0x00E4);
 OSThreadQueue __OSActiveThreadQueue AT_ADDRESS(OS_BASE_CACHED | 0x00DC);
@@ -60,7 +60,7 @@ OSErrorHandler OSSetErrorHandler(OSError error, OSErrorHandler handler) {
     oldHandler = __OSErrorTable[error];
     __OSErrorTable[error] = (OSErrorHandler)handler;
 
-    if (error == EXCEPTION_FLOATING_POINT_EXCEPTION) {
+    if (error == __OS_EXCEPTION_FLOATING_POINT_EXCEPTION) {
         u32 msr;
         u32 fpscr;
         OSThread* thread;
@@ -70,7 +70,7 @@ OSErrorHandler OSSetErrorHandler(OSError error, OSErrorHandler handler) {
         fpscr = PPCMffpscr();
         if (handler) {
             for (thread = __OSActiveThreadQueue.head; thread;
-                 thread = thread->active_threads_link.next)
+                 thread = thread->linkActive.next)
             {
                 thread->context.srr1 |= MSR_FE0 | MSR_FE1;
                 if ((thread->context.state & OS_CONTEXT_STATE_FPSAVED) == 0) {
@@ -92,7 +92,7 @@ OSErrorHandler OSSetErrorHandler(OSError error, OSErrorHandler handler) {
             msr |= MSR_FE0 | MSR_FE1;
         } else {
             for (thread = __OSActiveThreadQueue.head; thread;
-                 thread = thread->active_threads_link.next)
+                 thread = thread->linkActive.next)
             {
                 thread->context.srr1 &= ~(MSR_FE0 | MSR_FE1);
                 thread->context.fpscr &= ~FPSCR_ENABLE;
@@ -126,13 +126,13 @@ void __OSUnhandledException(__OSException exception, OSContext* context, u32 dsi
         OSReport("Non-recoverable Exception %d", exception);
 
     } else {
-        if (exception == EXCEPTION_PROGRAM && (context->srr1 & (0x80000000 >> 11)) &&
-            __OSErrorTable[EXCEPTION_FLOATING_POINT_EXCEPTION] != 0)
+        if (exception == __OS_EXCEPTION_PROGRAM && (context->srr1 & (0x80000000 >> 11)) &&
+            __OSErrorTable[__OS_EXCEPTION_FLOATING_POINT_EXCEPTION] != 0)
         {
             u32 fpscr;
             u32 msr;
 
-            exception = EXCEPTION_FLOATING_POINT_EXCEPTION;
+            exception = __OS_EXCEPTION_FLOATING_POINT_EXCEPTION;
 
             msr = PPCMfmsr();
             PPCMtmsr(msr | 0x2000);
@@ -190,27 +190,27 @@ void __OSUnhandledException(__OSException exception, OSContext* context, u32 dsi
     OSReport("TB = 0x%016llx\n", now);
 
     switch (exception) {
-    case EXCEPTION_DSI:
+    case __OS_EXCEPTION_DSI:
         OSReport("\nInstruction at 0x%x (read from SRR0) attempted to access "
                  "invalid address 0x%x (read from DAR)\n",
                  context->srr0, dar);
         break;
-    case EXCEPTION_ISI:
+    case __OS_EXCEPTION_ISI:
         OSReport("\nAttempted to fetch instruction from invalid address 0x%x "
                  "(read from SRR0)\n",
                  context->srr0);
         break;
-    case EXCEPTION_ALIGNMENT:
+    case __OS_EXCEPTION_ALIGNMENT:
         OSReport("\nInstruction at 0x%x (read from SRR0) attempted to access "
                  "unaligned address 0x%x (read from DAR)\n",
                  context->srr0, dar);
         break;
-    case EXCEPTION_PROGRAM:
+    case __OS_EXCEPTION_PROGRAM:
         OSReport("\nProgram exception : Possible illegal instruction/operation "
                  "at or around 0x%x (read from SRR0)\n",
                  context->srr0, dar);
         break;
-    case EXCEPTION_MEMORY_PROTECTION:
+    case __OS_EXCEPTION_MEMORY_PROTECTION:
         OSReport("\n");
         OSReport("AI DMA Address =   0x%04x%04x\n", __DSPRegs[DSP_DMA_START_HI],
                  __DSPRegs[DSP_DMA_START_LO]);

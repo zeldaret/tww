@@ -18,21 +18,21 @@ GXBlendMode JPABaseShape::stBlendMode[4] = {
 GXBlendFactor JPABaseShape::stBlendFactor[10] = {
     GX_BL_ZERO,
     GX_BL_ONE,
-    GX_BL_SRC_COLOR,
-    GX_BL_INV_SRC_COLOR,
-    GX_BL_DST_COLOR,
-    GX_BL_INV_DST_COLOR,
-    GX_BL_SRC_ALPHA,
-    GX_BL_INV_SRC_ALPHA,
-    GX_BL_DST_ALPHA,
-    GX_BL_INV_DST_ALPHA,
+    GX_BL_SRCCLR,
+    GX_BL_INVSRCCLR,
+    GX_BL_DSTCLR,
+    GX_BL_INVDSTCLR,
+    GX_BL_SRCALPHA,
+    GX_BL_INVSRCALPHA,
+    GX_BL_DSTALPHA,
+    GX_BL_INVDSTALPHA,
 };
 
 GXLogicOp JPABaseShape::stLogicOp[16] = {
     GX_LO_CLEAR,
     GX_LO_SET,
     GX_LO_COPY,
-    GX_LO_INV_COPY,
+    GX_LO_INVCOPY,
     GX_LO_NOOP,
     GX_LO_INV,
     GX_LO_AND,
@@ -41,10 +41,10 @@ GXLogicOp JPABaseShape::stLogicOp[16] = {
     GX_LO_NOR,
     GX_LO_XOR,
     GX_LO_EQUIV,
-    GX_LO_REV_AND,
-    GX_LO_INV_AND,
-    GX_LO_REV_OR,
-    GX_LO_INV_OR,
+    GX_LO_REVAND,
+    GX_LO_INVAND,
+    GX_LO_REVOR,
+    GX_LO_INVOR,
 };
 
 GXCompare JPABaseShape::stCompare[8] = {

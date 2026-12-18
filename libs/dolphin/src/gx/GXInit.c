@@ -1,6 +1,6 @@
-#include "dolphin/gx/GX.h"
-#include "dolphin/os/OS.h"
-#include "dolphin/vi/vi.h"
+#include "dolphin/gx.h"
+#include "dolphin/os.h"
+#include "dolphin/vi.h"
 #include "dolphin/base/PPCArch.h"
 
 char* __GXVersion = "<< Dolphin SDK - GX\trelease build: Sep  5 2002 05:33:28 (0x2301) >>";
@@ -383,7 +383,7 @@ void __GXInitGX(void) {
     GXSetFog(GX_FOG_NONE, 0.0f, 1.0f, 0.1f, 1.0f, ambColor);
     GXSetFogRangeAdj(GX_FALSE, 0, NULL);
 
-    GXSetBlendMode(GX_BM_NONE, GX_BL_SRC_ALPHA, GX_BL_INV_SRC_ALPHA, GX_LO_CLEAR);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 
     GXSetColorUpdate(GX_TRUE);
     GXSetAlphaUpdate(GX_TRUE);
@@ -406,7 +406,7 @@ void __GXInitGX(void) {
     GXSetDispCopyYScale((f32)renderObj->xfbHeight / (f32)renderObj->efbHeight);
     GXSetCopyClamp(GX_CLAMP_BOTH);
 
-    GXSetCopyFilter(renderObj->antialiasing, renderObj->sample_pattern, GX_TRUE,
+    GXSetCopyFilter(renderObj->aa, renderObj->sample_pattern, GX_TRUE,
                     renderObj->vfilter);
     GXSetDispCopyGamma(GX_GM_1_0);
     GXSetDispCopyFrame2Field(GX_COPY_PROGRESSIVE);

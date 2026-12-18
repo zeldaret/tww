@@ -1,8 +1,8 @@
 #ifndef J3DGD_H
 #define J3DGD_H
 
-#include "dolphin/gx/GX.h"
-#include "dolphin/gd/GDBase.h"
+#include "dolphin/gx.h"
+#include "dolphin/gd.h"
 
 inline void J3DGDWrite_u8(u8 param) {
     __GDWrite(param);
@@ -26,25 +26,25 @@ inline void J3DGDWrite_f32(f32 param) {
 }
 
 inline void J3DGDWriteBPCmd(u32 cmd) {
-    J3DGDWrite_u8(GX_CMD_LOAD_BP_REG);
+    J3DGDWrite_u8(GX_LOAD_BP_REG);
     J3DGDWrite_u32(cmd);
 }
 
 inline void J3DGDWriteCPCmd(u8 cmd, u32 param) {
-    J3DGDWrite_u8(GX_CMD_LOAD_CP_REG);
+    J3DGDWrite_u8(GX_LOAD_CP_REG);
     J3DGDWrite_u8(cmd);
     J3DGDWrite_u32(param);
 }
 
 inline void J3DGDWriteXFCmd(u16 cmd, u32 param) {
-    J3DGDWrite_u8(GX_CMD_LOAD_XF_REG);
+    J3DGDWrite_u8(GX_LOAD_XF_REG);
     J3DGDWrite_u16(0);
     J3DGDWrite_u16(cmd);
     J3DGDWrite_u32(param);
 }
 
 inline void J3DGDWriteXFCmdHdr(u16 cmd, u8 len) {
-    J3DGDWrite_u8(GX_CMD_LOAD_XF_REG);
+    J3DGDWrite_u8(GX_LOAD_XF_REG);
     J3DGDWrite_u16(len - 1);
     J3DGDWrite_u16(cmd);
 }
@@ -86,7 +86,7 @@ static inline void J3DFifoLoadIndx(u8 cmd, u16 indx, u16 addr) {
 }
 
 inline void J3DFifoWriteXFCmdHdr(u16 addr, u8 len) {
-    GXCmd1u8(GX_CMD_LOAD_XF_REG);
+    GXCmd1u8(GX_LOAD_XF_REG);
     GXCmd1u16(len - 1);
     GXCmd1u16(addr);
 }

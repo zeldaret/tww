@@ -2,12 +2,12 @@
 // OS
 //
 
-#include "dolphin/os/OS.h"
+#include "dolphin/os.h"
 #include "dolphin/base/PPCArch.h"
-#include "dolphin/db/db.h"
-#include "dolphin/pad/Pad.h"
-#include "dolphin/dvd/dvdfs.h"
-#include "dolphin/si/SIBios.h"
+#include "dolphin/db.h"
+#include "dolphin/pad.h"
+#include "dolphin/dvd.h"
+#include "dolphin/si.h"
 #include <string.h>
 // #include "TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk.h"
 
@@ -45,6 +45,8 @@ f64 ZeroPS;
 
 extern f64 ZeroF;
 f64 ZeroF;
+
+extern u32 __DVDLongFileNameFlag;
 
 ASM void __OSFPRInit(void) {
 #ifdef __MWERKS__
@@ -140,11 +142,11 @@ static void DisableWriteGatherPipe(void)
 }
 
 u32 OSGetConsoleType(void) {
-    if (BootInfo == NULL || BootInfo->console_type == 0) {
+    if (BootInfo == NULL || BootInfo->consoleType == 0) {
         return OS_CONSOLE_ARTHUR;
     }
 
-    return BootInfo->console_type;
+    return BootInfo->consoleType;
 }
 
 static DVDDriveInfo DriveInfo;
@@ -193,7 +195,7 @@ static void ClearArena(void) {
 static void InquiryCallback(s32 result, DVDCommandBlock* block) {
     switch (block->state) {
     case 0:
-        __OSDeviceCode = (u16)(0x8000 | DriveInfo.device_code);
+        __OSDeviceCode = (u16)(0x8000 | DriveInfo.deviceCode);
         break;
     default:
         __OSDeviceCode = 1;
@@ -249,7 +251,7 @@ void OSInit(void) {
             __PADSpec = (u32)DebugInfo->padSpec;         // some other info from DVD BI2
             *((u8*)DEBUGFLAG_ADDR) = (u8)*BI2DebugFlag;  // store flag in mem
             *((u8*)OS_DEBUG_ADDRESS_2) = (u8)__PADSpec;  // store other info in mem
-        } else if (BootInfo->arena_hi) {
+        } else if (BootInfo->arenaHi) {
             BI2DebugFlagHolder =
                 (u32*)*((u8*)DEBUGFLAG_ADDR);               // grab whatever's stored at 0x800030E8
             BI2DebugFlag = (u32*)&BI2DebugFlagHolder;       // flag is then address of flag holder
@@ -259,16 +261,16 @@ void OSInit(void) {
         __DVDLongFileNameFlag = 1;
 
         // HEAP //
-        OSSetArenaLo((BootInfo->arena_lo == NULL) ? __ArenaLo : BootInfo->arena_lo);
+        OSSetArenaLo((BootInfo->arenaLo == NULL) ? __ArenaLo : BootInfo->arenaLo);
 
         // if the input arenaLo is null, and debug flag location exists (and flag is < 2),
         //     set arenaLo to just past the end of the db stack
-        if ((BootInfo->arena_lo == NULL) && (BI2DebugFlag != 0) && (*BI2DebugFlag < 2)) {
+        if ((BootInfo->arenaLo == NULL) && (BI2DebugFlag != 0) && (*BI2DebugFlag < 2)) {
             debugArenaLo = (char*)(((u32)_db_stack_end + 0x1f) & ~0x1f);
             OSSetArenaLo(debugArenaLo);
         }
 
-        OSSetArenaHi((BootInfo->arena_hi == NULL) ? __ArenaHi : BootInfo->arena_hi);
+        OSSetArenaHi((BootInfo->arenaHi == NULL) ? __ArenaHi : BootInfo->arenaHi);
 
         // OS INIT AND REPORT //
         OSExceptionInit();
@@ -293,10 +295,10 @@ void OSInit(void) {
         OSReport("Kernel built : %s %s\n", "Sep 27 2002", "14:02:03");
         OSReport("Console Type : ");
 
-        if (BootInfo == NULL || (inputConsoleType = BootInfo->console_type) == 0) {
+        if (BootInfo == NULL || (inputConsoleType = BootInfo->consoleType) == 0) {
             inputConsoleType = OS_CONSOLE_ARTHUR;  // default console type
         } else {
-            inputConsoleType = BootInfo->console_type;
+            inputConsoleType = BootInfo->consoleType;
         }
 
         switch (inputConsoleType & 0xFFFF0000) {
@@ -325,7 +327,7 @@ void OSInit(void) {
             break;
         }
 
-        OSReport("Memory %d MB\n", (u32)BootInfo->memory_size >> 0x14U);
+        OSReport("Memory %d MB\n", (u32)BootInfo->memorySize >> 0x14U);
         OSReport("Arena : 0x%x - 0x%x\n", OSGetArenaLo(), OSGetArenaHi());
         OSRegisterVersion(__OSVersion);
 
@@ -640,7 +642,6 @@ ASM void __OSPSInit(void){
 #endif
 }
 
-vu32 __DIRegs[16] AT_ADDRESS(0xCC006000);
 #define DI_CONFIG_IDX 0x9
 #define DI_CONFIG_CONFIG_MASK 0xFF
 

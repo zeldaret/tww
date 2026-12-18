@@ -1,5 +1,5 @@
 #include "dolphin/gx/GXPixel.h"
-#include "dolphin/gx/GX.h"
+#include "dolphin/gx.h"
 
 void GXSetFog(GXFogType type, f32 startz, f32 endz, f32 nearz, f32 farz, GXColor color) {
     f32 a, c;
@@ -95,9 +95,9 @@ void GXSetFogRangeAdj(GXBool enable, u16 center, GXFogAdjTable* table) {
     if (enable) {
         for (i = 0; i < 10; i += 2) {
             fogRangeRegK = 0;
-            GX_SET_REG(fogRangeRegK, table->fogVals[i], GX_BP_FOGRANGEK_HI_ST,
+            GX_SET_REG(fogRangeRegK, table->r[i], GX_BP_FOGRANGEK_HI_ST,
                        GX_BP_FOGRANGEK_HI_END);
-            GX_SET_REG(fogRangeRegK, table->fogVals[i + 1], GX_BP_FOGRANGEK_LO_ST,
+            GX_SET_REG(fogRangeRegK, table->r[i + 1], GX_BP_FOGRANGEK_LO_ST,
                        GX_BP_FOGRANGEK_LO_END);
             GX_SET_REG(fogRangeRegK, GX_BP_REG_FOGRANGEK0 + (i / 2), 0, 7);
             GX_BP_LOAD_REG(fogRangeRegK);

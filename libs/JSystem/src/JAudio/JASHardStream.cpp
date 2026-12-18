@@ -8,9 +8,9 @@
 #include "JSystem/JAudio/JASHardStream.h"
 #include "JSystem/JUtility/JUTAssert.h"
 #include "string.h"
-#include "dolphin/ai/ai.h"
-#include "dolphin/dvd/dvd.h"
-#include "dolphin/os/OS.h"
+#include "dolphin/ai.h"
+#include "dolphin/dvd.h"
+#include "dolphin/os.h"
 
 JASystem::HardStream::TControl JASystem::HardStream::strCtrl;
 bool JASystem::HardStream::useHardStreaming;
@@ -331,7 +331,7 @@ BOOL JASystem::HardStream::TControl::clearListOne() {
 /* 8027C67C-8027C710       .text setLastAddr__Q38JASystem10HardStream8TControlFP11DVDFileInfo */
 void JASystem::HardStream::TControl::setLastAddr(DVDFileInfo* finfo) {
     JUT_ASSERT(906, finfo != NULL);
-    mAddrs[mAddrIdx] = finfo->start_address + finfo->length - 0x8000;
+    mAddrs[mAddrIdx] = finfo->startAddr + finfo->length - 0x8000;
     mAddrIdx ^= 1;
 }
 

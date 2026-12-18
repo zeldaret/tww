@@ -13,7 +13,7 @@
 #include "d/d_kankyo_wether.h"
 #include "d/d_stage.h"
 #include "m_Do/m_Do_audio.h"
-#include "dolphin/os/OS.h"
+#include "dolphin/os.h"
 
 /* 80197FE4-80198008       .text dKyeff_Draw__FP8dKyeff_c */
 static BOOL dKyeff_Draw(dKyeff_c* i_this) {
@@ -144,7 +144,7 @@ static cPhs_State dKyeff_Create(kankyo_class* i_ky) {
         g_env_light.mWind.mWindVec.set(1.0f, 0.0f, 0.0f);
         g_env_light.mWind.mWindPower = 0.7f;
 
-        g_env_light.mCurTime = 15.0f * cal.hours;
+        g_env_light.mCurTime = 15.0f * cal.hour;
     } else if (dKy_checkEventNightStop()) {
         u32 stType = dStage_stagInfo_GetSTType(dComIfGp_getStage().getStagInfo());
         if (stType == dStageType_OUTDOORS_e || stType == dStageType_SEA_e) {

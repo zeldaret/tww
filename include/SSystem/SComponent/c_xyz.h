@@ -2,7 +2,7 @@
 #define C_XYZ_H
 
 #include <cmath> // IWYU pragma: keep
-#include "dolphin/mtx/vec.h"
+#include "dolphin/mtx.h"
 
 struct cXy {
     f32 x;
@@ -88,8 +88,6 @@ struct cXyz : Vec {
     bool operator==(const Vec&) const;
     bool operator!=(const Vec&) const;
     bool isZero() const;
-    s16 atan2sX_Z() const;
-    s16 atan2sY_XZ() const;
 
     void set(f32 pX, f32 pY, f32 pZ) {
         x = pX;
