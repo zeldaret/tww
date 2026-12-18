@@ -60,8 +60,8 @@ public:
     bool chk_attn();
     BOOL wait_1();
     BOOL talk_1();
-    BOOL wait_action1(void*);
-    bool demo();
+    int wait_action1(void*);
+    u8 demo();
     void shadowDraw();
     BOOL _draw();
     BOOL _execute();
@@ -81,7 +81,7 @@ public:
     /* 0x6D0 */ J3DModel* field_0x6D0;
     /* 0x6D4 */ J3DModel* field_0x6D4;
     /* 0x6D8 */ char mArcName[4];
-    /* 0x6DC */ u32 field_0x6DC;
+    /* 0x6DC */ u32 mShadowId;
     /* 0x6E0 */ mDoExt_btpAnm mBtpAnm;
     /* 0x6F4 */ u8 mBtpAnmFrame;
     /* 0x6F5 */ u8 field_0x6F5[0x6F6 - 0x6F5];
@@ -120,8 +120,8 @@ public:
     /* 0x7A1 */ u8 field_0x7A1;
     /* 0x7A2 */ u8 field_0x7A2;
     /* 0x7A3 */ u8 field_0x7A3;
-    /* 0x7A4 */ u8 field_0x7A4;
-    /* 0x7A5 */ u8 field_0x7A5;
+    /* 0x7A4 */ u8 mHasAttention;
+    /* 0x7A5 */ bool field_0x7A5;
     /* 0x7A6 */ bool mHeadOnlyFollow;
     /* 0x7A7 */ u8 field_0x7A7;
     /* 0x7A8 */ u8 field_0x7A8;

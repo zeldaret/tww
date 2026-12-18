@@ -5,6 +5,7 @@
 
 #include "d/dolzel_rel.h" // IWYU pragma: keep
 #include "d/actor/d_a_npc_gk1.h"
+#include "d/d_snap.h"
 #include "m_Do/m_Do_lib.h"
 #include "res/Object/Gk.h"
 
@@ -674,27 +675,161 @@ BOOL daNpc_Gk1_c::wait_1() {
 
 /* 00001B74-00001C74       .text talk_1__11daNpc_Gk1_cFv */
 BOOL daNpc_Gk1_c::talk_1() {
-    /* Nonmatching */
+    BOOL ret = chk_parts_notMov();
+    talk(1);
+    if (mpCurrMsg == NULL) {
+        return TRUE;
+    }
+    switch (mpCurrMsg->mStatus) {
+        case 6:
+        case 2:
+            break;
+        case 19:
+            switch (mCurrMsgNo) {
+                case 0x28A5:
+                    dComIfGs_onEventBit(dSv_event_flag_c::UNK_1680);
+                    break;
+                case 0x28AA:
+                    dComIfGs_onEventBit(dSv_event_flag_c::UNK_1640);
+                    break;
+            }
+            mItemNo = 0xFF;
+            field_0x7A5 = false;
+            setStt(field_0x7B0);
+            field_0x790 = cLib_getRndValue(0xF, 0x1E);
+            endEvent();
+            break;
+    }
+    return ret;
 }
 
 /* 00001C74-00001D30       .text wait_action1__11daNpc_Gk1_cFPv */
-BOOL daNpc_Gk1_c::wait_action1(void*) {
-    /* Nonmatching */
+int daNpc_Gk1_c::wait_action1(void*) {
+    switch (field_0x7B4) {
+        case 0:
+            setStt(1);
+            field_0x7A7 = true;
+            field_0x7B4++;
+            break;
+        case 1:
+        case 2:
+        case 3:
+            mHasAttention = chkAttention();
+            switch (mStatus) {
+                case 1:
+                    field_0x780 = wait_1();
+                    break;
+                case 2:
+                    field_0x780 = talk_1();
+                    break;
+            }
+        case 9:
+            break;
+    }
+    return 1;
 }
 
 /* 00001D30-00001E70       .text demo__11daNpc_Gk1_cFv */
-bool daNpc_Gk1_c::demo() {
-    /* Nonmatching */
+u8 daNpc_Gk1_c::demo() {
+
+    if (demoActorID == 0) {
+        if (field_0x7A8) {
+            field_0x7A8 = false;
+        }
+    } else {
+        if (!field_0x7A8) {
+            field_0x7A8 = true;
+            field_0x7A1 = false;
+            m_jnt.setHead_y(0);
+            m_jnt.setHead_x(0);
+            m_jnt.setBackBone_y(0);
+            m_jnt.setBackBone_x(0);
+        }
+
+        dDemo_actor_c* demo_actor = dComIfGp_demo_getActor(demoActorID);
+
+        J3DAnmTexPattern* btp = mBtpAnm.getBtpAnm();
+        if (btp != NULL) {
+            s16 frame = btp->getFrameMax() & 0xFF;
+            mBtpAnmFrame++;
+            if ((u16)mBtpAnmFrame >= (u16)frame) {
+                mBtpAnmFrame = frame;
+            }
+        }
+
+        btp = demo_actor->getP_BtpData(mArcName);
+        if (btp != NULL) {
+            mBtpAnm.init(mpMorf->getModel()->getModelData(), btp, 1, 0, 1.0f, 0, -1, true, 0);
+            field_0x7AC = 1;
+            mBtpAnmFrame = 0;
+        }
+        dDemo_setDemoData(
+            this,
+            dDemo_actor_c::ENABLE_TRANS_e | dDemo_actor_c::ENABLE_ROTATE_e | dDemo_actor_c::ENABLE_ANM_e | dDemo_actor_c::ENABLE_ANM_FRAME_e,
+            mpMorf,
+            mArcName
+        );
+    }
+    return field_0x7A8;
 }
 
 /* 00001E70-00001F48       .text shadowDraw__11daNpc_Gk1_cFv */
 void daNpc_Gk1_c::shadowDraw() {
-    /* Nonmatching */
+    cXyz pos(current.pos.x, current.pos.y + 150.0f, current.pos.z);
+
+    mShadowId = dComIfGd_setShadow(
+        mShadowId,
+        TRUE,
+        mpMorf->getModel(),
+        &pos,
+        800.0f,
+        40.0f,
+        current.pos.y,
+        mObjAcch.GetGroundH(),
+        mObjAcch.m_gnd,
+        &tevStr,
+        0,
+        1.0f,
+        dDlst_shadowControl_c::getSimpleTex()
+    );
+    if (mShadowId) {
+        if (field_0x6D0 != NULL) {
+            dComIfGd_addRealShadow(mShadowId, field_0x6D0);
+        }
+        if (field_0x6D4 != NULL) {
+            dComIfGd_addRealShadow(mShadowId, field_0x6D4);
+        }
+    }
 }
 
 /* 00001F48-00002064       .text _draw__11daNpc_Gk1_cFv */
 BOOL daNpc_Gk1_c::_draw() {
-    /* Nonmatching */
+    J3DModel* pModel = mpMorf->getModel();
+    J3DModelData* modelData = pModel->getModelData();
+
+    if (field_0x7A0 || field_0x7A2) {
+        return TRUE;
+    }
+
+    g_env_light.settingTevStruct(TEV_TYPE_ACTOR, &current.pos, &tevStr);
+    g_env_light.setLightTevColorType(pModel, &tevStr);
+    mBtpAnm.entry(modelData, mBtpAnmFrame);
+    mpMorf->entryDL();
+    mBtpAnm.remove(modelData);
+
+    if (field_0x6D0 != NULL) {
+        g_env_light.setLightTevColorType(field_0x6D0, &tevStr);
+        mDoExt_modelEntryDL(field_0x6D0);
+    }
+    if (field_0x6D4 != NULL) {
+        g_env_light.setLightTevColorType(field_0x6D4, &tevStr);
+        mDoExt_modelEntryDL(field_0x6D4);
+    }
+
+    shadowDraw();
+    dSnap_RegistFig(DSNAP_TYPE_NPC_GK1, this, 1.0f, 1.0f, 1.0f);
+
+    return TRUE;
 }
 
 /* 00002064-00002280       .text _execute__11daNpc_Gk1_cFv */
