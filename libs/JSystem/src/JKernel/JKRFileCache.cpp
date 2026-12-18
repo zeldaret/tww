@@ -273,8 +273,8 @@ u32 JKRFileCache::getResSize(const void* resource) const {
 
 /* 802B7ADC-802B7B58       .text countFile__12JKRFileCacheCFPCc */
 u32 JKRFileCache::countFile(const char* path) const {
-    DVDDirectory dir;
-    DVDDirectoryEntry dirEntry;
+    DVDDir dir;
+    DVDDirEntry dirEntry;
 
     u32 count = 0;
     char* name = getDvdPathName(path);
@@ -332,14 +332,14 @@ JKRFileCache::CCacheBlock* JKRFileCache::findCacheBlock(u32 fileID) const {
 
 /* 802B7C4C-802B7D58       .text findFile__12JKRFileCacheCFPcPCc */
 bool JKRFileCache::findFile(char* path, const char* fileName) const {
-    DVDDirectory dir;
-    DVDDirectoryEntry dirEntry;
+    DVDDir dir;
+    DVDDirEntry dirEntry;
 
     bool result = false;
     u32 pathLength = strlen(path);
     if (DVDOpenDir(path, &dir)) {
         while (DVDReadDir(&dir, &dirEntry)) {
-            if (dirEntry.is_directory) {
+            if (dirEntry.isDir) {
                 char* endOfPath = path + pathLength;
                 *endOfPath = '/';
                 strcpy(path + pathLength + 1, dirEntry.name);

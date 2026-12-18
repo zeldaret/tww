@@ -61,7 +61,7 @@ bool JUTDirectFile::fopen(const char* pFilename) {
     }
 
     interrupt = OSEnableInterrupts();
-    mLength = DVDGetLength(&mFileInfo);
+    mLength = mFileInfo.length;
     OSRestoreInterrupts(interrupt);
     mPos = 0;
     mIsOpen = true;

@@ -3906,7 +3906,7 @@ static void daMP_THPPlayerStop() {
         VISetPostRetraceCallback(daMP_OldVIPostCallback);
 
         if (daMP_ActivePlayer.onMemory == 0) {
-            DVDCancel(&daMP_ActivePlayer.fileInfo.block);
+            DVDCancel(&daMP_ActivePlayer.fileInfo.cb);
             daMP_ReadThreadCancel();
         }
 

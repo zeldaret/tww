@@ -116,7 +116,7 @@ inline static void KillThreads(void) {
     OSThread* next;
 
     for (thread = __OSActiveThreadQueue.head; thread; thread = next) {
-        next = thread->active_threads_link.next;
+        next = thread->linkActive.next;
         switch (thread->state) {
         case 1:
         case 4:

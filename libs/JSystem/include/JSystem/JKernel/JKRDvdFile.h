@@ -21,9 +21,9 @@ public:
     void initiate(void);
     s32 sync(void);
 
-    u32 getFileID() const { return mFileInfo.start_address; }
+    u32 getFileID() const { return mFileInfo.startAddr; }
     DVDFileInfo* getFileInfo() { return &mFileInfo; }
-    int getStatus() { return DVDGetCommandBlockStatus(&mFileInfo.block); }
+    int getStatus() { return DVDGetCommandBlockStatus(&mFileInfo.cb); }
 
 public:
     /* vt[03] */ virtual bool open(const char*);               /* override */

@@ -32,7 +32,7 @@ static void cbForPrepareStreamSync();
 
 void __DVDFSInit() {
     BootInfo = (void*)OSPhysicalToCached(0);
-    FstStart = BootInfo->fst_location;
+    FstStart = BootInfo->FSTLocation;
     if (FstStart) {
         MaxEntryNum = FstStart->nextEntryOrLength;
         FstStringStart = (char*)FstStart + (MaxEntryNum * 0xC);
@@ -170,10 +170,10 @@ BOOL DVDFastOpen(s32 entrynum, DVDFileInfo* fileInfo) {
         return FALSE;
     }
     
-    fileInfo->start_address = filePosition(entrynum);
+    fileInfo->startAddr = filePosition(entrynum);
     fileInfo->length = fileLength(entrynum);
     fileInfo->callback = (DVDCallback)NULL;
-    fileInfo->block.state = DVD_STATE_END;
+    fileInfo->cb.state = DVD_STATE_END;
     
     return TRUE;
 }
@@ -200,17 +200,17 @@ BOOL DVDOpen(const char* fileName, DVDFileInfo* fileInfo) {
         return FALSE;
     }
     
-    fileInfo->start_address = filePosition(entry);
+    fileInfo->startAddr = filePosition(entry);
     fileInfo->length = fileLength(entry);
     fileInfo->callback = (DVDCallback)NULL;
-    fileInfo->block.state = DVD_STATE_END;
+    fileInfo->cb.state = DVD_STATE_END;
     
     return TRUE;
 }
 
 BOOL DVDClose(DVDFileInfo* fileInfo) {
     ASSERTMSGLINE(0x207, fileInfo, "DVDClose(): null pointer is specified to file info address  ");
-    DVDCancel(&(fileInfo->block));
+    DVDCancel(&fileInfo->cb);
     return TRUE;
 }
 
@@ -316,7 +316,7 @@ BOOL DVDReadAsyncPrio(DVDFileInfo* fileInfo, void* addr, s32 length, s32 offset,
         }
         
         fileInfo->callback = callback;
-        DVDReadAbsAsyncPrio(&(fileInfo->block), addr, length, (s32)(fileInfo->start_address + offset),
+        DVDReadAbsAsyncPrio(&(fileInfo->cb), addr, length, (s32)(fileInfo->startAddr + offset),
                             cbForReadAsync, prio);
         
         return TRUE;
@@ -328,8 +328,8 @@ BOOL DVDReadAsyncPrio(DVDFileInfo* fileInfo, void* addr, s32 length, s32 offset,
 static void cbForReadAsync(s32 result, DVDCommandBlock* block) {
   DVDFileInfo* fileInfo;
 
-  fileInfo = (DVDFileInfo*)((char*)block - offsetof(DVDFileInfo, block)); 
-  ASSERTLINE(0x2FB, (void*) &fileInfo->block == (void*) block);
+  fileInfo = (DVDFileInfo*)((char*)block - offsetof(DVDFileInfo, cb)); 
+  ASSERTLINE(0x2FB, (void*) &fileInfo->cb == (void*) block);
   if (fileInfo->callback) {
     (fileInfo->callback)(result, fileInfo);
   }
@@ -356,8 +356,8 @@ int DVDReadPrio(struct DVDFileInfo * fileInfo, void * addr, long length, long of
         OSPanic(__FILE__, 0x332, "DVDRead(): specified area is out of the file  ");
     }
 
-    block = &fileInfo->block;
-    result = DVDReadAbsAsyncPrio(block, addr, length, fileInfo->start_address + offset, cbForReadSync, prio);
+    block = &fileInfo->cb;
+    result = DVDReadAbsAsyncPrio(block, addr, length, fileInfo->startAddr + offset, cbForReadSync, prio);
     if (result == 0) {
         return -1;
     }
@@ -366,7 +366,7 @@ int DVDReadPrio(struct DVDFileInfo * fileInfo, void * addr, long length, long of
     while(1) {
         state = ((volatile DVDCommandBlock*)block)->state;
         if (state == 0) {
-            retVal = (s32)block->transferred_size;
+            retVal = (s32)block->transferredSize;
             break;
         } else if (state == -1) {
             retVal = -1;
@@ -394,7 +394,7 @@ int DVDSeekAsyncPrio(struct DVDFileInfo * fileInfo, long offset, void (* callbac
     }
 
     fileInfo->callback = callback;
-    DVDSeekAbsAsyncPrio(&fileInfo->block, (u32)(char*)fileInfo->start_address + offset, cbForSeekAsync, prio);
+    DVDSeekAbsAsyncPrio(&fileInfo->cb, (u32)(char*)fileInfo->startAddr + offset, cbForSeekAsync, prio);
     return 1;
 }
 
@@ -402,7 +402,7 @@ static void cbForSeekAsync(long result, struct DVDCommandBlock * block) {
     struct DVDFileInfo * fileInfo;
 
     fileInfo = (struct DVDFileInfo *)&block->next;
-    ASSERTLINE(0x392, (void*) &fileInfo->block == (void*) block);
+    ASSERTLINE(0x392, (void*) &fileInfo->cb == (void*) block);
     if (fileInfo->callback) {
       (fileInfo->callback)(result, fileInfo);
     }
@@ -419,8 +419,8 @@ long DVDSeekPrio(struct DVDFileInfo * fileInfo, long offset, long prio) {
     ASSERTMSGLINE(0x3B4, !(offset & 3), "DVDSeek(): offset must be multiple of 4 byte  ");
     ASSERTMSGLINE(0x3B8, (offset >= 0) && ((u32) offset < (u32) fileInfo->length), "DVDSeek(): offset is out of the file  ");
 
-    block = &fileInfo->block;
-    result = DVDSeekAbsAsyncPrio(block, (u32)(char*)fileInfo->start_address + offset, cbForSeekSync, prio);
+    block = &fileInfo->cb;
+    result = DVDSeekAbsAsyncPrio(block, (u32)(char*)fileInfo->startAddr + offset, cbForSeekSync, prio);
     if (!result) {
         return -1;
     }
@@ -449,10 +449,10 @@ static void cbForSeekSync() {
 }
 
 // long DVDGetFileInfoStatus(struct DVDFileInfo * fileInfo) {
-//     return DVDGetCommandBlockStatus(&fileInfo->block);
+//     return DVDGetCommandBlockStatus(&fileInfo->cb);
 // }
 
-BOOL DVDFastOpenDir(s32 entrynum, DVDDirectory * dir) {
+BOOL DVDFastOpenDir(s32 entrynum, DVDDir* dir) {
     ASSERTMSGLINE(0x40D, dir, "DVDFastOpenDir(): null pointer is specified to dir structure address  ");
     ASSERTMSG1LINE(0x410, entrynum >= 0 && entrynum < MaxEntryNum, "DVDFastOpenDir(): specified entry number \'%d\' is out of range  ", entrynum);
     ASSERTMSG1LINE(0x413, entryIsDir(entrynum), "DVDFastOpenDir(): entry number \'%d\' is assigned to a file  ", entrynum);
@@ -461,13 +461,13 @@ BOOL DVDFastOpenDir(s32 entrynum, DVDDirectory * dir) {
         return FALSE;
     }
 
-    dir->entry_number = entrynum;
+    dir->entryNum = entrynum;
     dir->location = entrynum + 1;
     dir->next = FstStart[entrynum].nextEntryOrLength;
     return TRUE;
 }
 
-BOOL DVDOpenDir(const char* dirName, DVDDirectory* dir) {
+BOOL DVDOpenDir(const char* dirName, DVDDir* dir) {
     long entry;
     char currentDir[128];
 
@@ -485,32 +485,32 @@ BOOL DVDOpenDir(const char* dirName, DVDDirectory* dir) {
         return FALSE;
     }
 
-    dir->entry_number = entry;
+    dir->entryNum = entry;
     dir->location = entry + 1;
     dir->next = nextDir(entry);    
     return TRUE;
 }
 
-int DVDReadDir(DVDDirectory * dir, DVDDirectoryEntry* dirent) {
+int DVDReadDir(DVDDir * dir, DVDDirEntry* dirent) {
     unsigned long loc;
 
     loc = dir->location;
-    if ((loc <= (u32) dir->entry_number) || ((u32) dir->next <= loc)) {
+    if ((loc <= (u32) dir->entryNum) || ((u32) dir->next <= loc)) {
         return 0;
     }
-    dirent->entry_number = loc;
-    dirent->is_directory = entryIsDir(loc);
+    dirent->entryNum = loc;
+    dirent->isDir = entryIsDir(loc);
     dirent->name = FstStringStart + stringOff(loc);
     dir->location = entryIsDir(loc) ? nextDir(loc) : loc + 1;
     return 1;
 }
 
-int DVDCloseDir(DVDDirectory* dir) {
+int DVDCloseDir(DVDDir* dir) {
     return 1;
 }
 
 void * DVDGetFSTLocation() {
-    return BootInfo->fst_location;
+    return BootInfo->FSTLocation;
 }
 
 #define RoundUp32KB(x) (((u32)(x) + 32 * 1024 - 1) & ~(32 * 1024 - 1))
@@ -521,13 +521,13 @@ BOOL DVDPrepareStreamAsync(DVDFileInfo* fileInfo, u32 length, u32 offset, DVDCal
     
     ASSERTMSGLINE(0x49C, fileInfo, "DVDPrepareStreamAsync(): NULL file info was specified");
     
-    start = fileInfo->start_address + offset;
+    start = fileInfo->startAddr + offset;
     
     if (!Is32KBAligned(start)) {
     OSPanic(__FILE__, 0x4A5,
         "DVDPrepareStreamAsync(): Specified start address (filestart(0x%x) + offset(0x%x)) is "
         "not 32KB aligned",
-        fileInfo->start_address, offset);
+        fileInfo->startAddr, offset);
     }
     
     if (length == 0)
@@ -547,16 +547,16 @@ BOOL DVDPrepareStreamAsync(DVDFileInfo* fileInfo, u32 length, u32 offset, DVDCal
     }
     
     fileInfo->callback = callback;
-    return DVDPrepareStreamAbsAsync(&(fileInfo->block), length, fileInfo->start_address + offset,
+    return DVDPrepareStreamAbsAsync(&fileInfo->cb, length, fileInfo->startAddr + offset,
                                     cbForPrepareStreamAsync);
 }
 
 static void cbForPrepareStreamAsync(s32 result, DVDCommandBlock* block) {
     DVDFileInfo* fileInfo;
     
-    fileInfo = (DVDFileInfo*)((char*)block - offsetof(DVDFileInfo, block));
+    fileInfo = (DVDFileInfo*)((char*)block - offsetof(DVDFileInfo, cb));
     
-    ASSERTLINE(0x4C7, (void*) &fileInfo->block == (void*) block);
+    ASSERTLINE(0x4C7, (void*) &fileInfo->cb == (void*) block);
     
     if (fileInfo->callback) {
         (fileInfo->callback)(result, fileInfo);
@@ -574,13 +574,13 @@ s32 DVDPrepareStream(DVDFileInfo* fileInfo, u32 length, u32 offset) {
     
     ASSERTMSGLINE(0x4E9, fileInfo, "DVDPrepareStream(): NULL file info was specified");
     
-    start = fileInfo->start_address + offset;
+    start = fileInfo->startAddr + offset;
     
     if (!Is32KBAligned(start)) {
         OSPanic(__FILE__, 0x4EF,
             "DVDPrepareStream(): Specified start address (filestart(0x%x) + offset(0x%x)) is not "
             "32KB aligned",
-            fileInfo->start_address, offset);
+            fileInfo->startAddr, offset);
     }
     
     if (length == 0)
@@ -599,7 +599,7 @@ s32 DVDPrepareStream(DVDFileInfo* fileInfo, u32 length, u32 offset) {
         offset, length);
     }
     
-    block = &(fileInfo->block);
+    block = &fileInfo->cb;
     result = DVDPrepareStreamAbsAsync(block, length, start, cbForPrepareStreamSync);
     
     if (result == FALSE) {
@@ -639,7 +639,7 @@ s32 DVDGetTransferredSize(DVDFileInfo* fileinfo) {
     s32 bytes;
     DVDCommandBlock* cb;
 
-    cb = &(fileinfo->block);
+    cb = &(fileinfo->cb);
 
     switch (cb->state) {
         case DVD_STATE_COVER_CLOSED:
@@ -651,13 +651,13 @@ s32 DVDGetTransferredSize(DVDFileInfo* fileinfo) {
         case DVD_STATE_CANCELED:
         case DVD_STATE_RETRY:
         case DVD_STATE_END:
-            bytes = (s32)cb->transferred_size;
+            bytes = (s32)cb->transferredSize;
             break;
         case DVD_STATE_WAITING:
             bytes = 0;
             break;
         case DVD_STATE_BUSY:
-            bytes = (s32)(cb->transferred_size + (cb->current_transfer_size - __DIRegs[6]));
+            bytes = (s32)(cb->transferredSize + (cb->currTransferSize - __DIRegs[6]));
             break;
         default:
             ASSERTMSG1LINE(0x556, FALSE, "DVDGetTransferredSize(): Illegal state (%d)", cb->state);

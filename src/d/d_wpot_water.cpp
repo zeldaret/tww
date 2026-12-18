@@ -15,7 +15,7 @@ dWpotWater_EcallBack dWpotWater_c::mEcallback;
 void dWpotWater_EcallBack::draw(JPABaseEmitter* emtr) {
     if (emtr->isZDraw()) {
         GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
-        GXSetBlendMode(GX_BM_BLEND, GX_BL_DST_ALPHA, GX_BL_INV_DST_ALPHA, GX_LO_CLEAR);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_DSTALPHA, GX_BL_INVDSTALPHA, GX_LO_CLEAR);
         GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
         GXSetZCompLoc(GX_FALSE);
         GXSetColorUpdate(GX_FALSE);

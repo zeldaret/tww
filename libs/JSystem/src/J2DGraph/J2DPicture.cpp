@@ -539,7 +539,7 @@ void J2DPicture::setTevMode() {
         i++;
     }
     GXSetNumTevStages(u8(i));
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRC_ALPHA, GX_BL_INV_SRC_ALPHA, GX_LO_SET);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_SET);
     for (i = 0; i < mNumTexture; i++) {
         GXSetTexCoordGen(GXTexCoordID(i), GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     }

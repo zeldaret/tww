@@ -1,6 +1,7 @@
 #ifndef GDBASE_H
 #define GDBASE_H
 
+#include "global.h"
 #include "dolphin/gx/GXAttr.h"
 #include "dolphin/types.h"
 
@@ -137,6 +138,17 @@ inline static void GDWriteCPCmd(u8 addr, u32 val) {
 inline static void GDWriteBPCmd(u32 regval) {
     GDWrite_u8(GX_LOAD_BP_REG);
     GDWrite_u32(regval);
+}
+
+inline u16 __GDLightID2Index(GXLightID id) {
+    u16 lightIdx = (31 - __cntlzw(id));
+    if (lightIdx > 7)
+        lightIdx = 0;
+    return lightIdx;
+}
+
+inline u16 __GDLightID2Offset(GXLightID id) {
+    return __GDLightID2Index(id) * 0x10;
 }
 
 #ifdef __cplusplus
