@@ -21,7 +21,7 @@ bool mDoDvdThd::SyncWidthSound = false;
 u8 mDoDvdThd::sDefaultDirection = JKRArchive::DEFAULT_MOUNT_DIRECTION;
 
 /* 80017EF8-80017F54       .text main__9mDoDvdThdFPv */
-s32 mDoDvdThd::main(void* userData) {
+void* mDoDvdThd::main(void* userData) {
 #if VERSION == VERSION_DEMO
     JKRThread thread(&l_thread, 0);
 #else
@@ -33,12 +33,13 @@ s32 mDoDvdThd::main(void* userData) {
 
     mDoDvdThd_param_c* param = (mDoDvdThd_param_c*)userData;
     param->mainLoop();
-    return 0;
+
+    return NULL;
 }
 
 /* 80017F54-80017FB0       .text create__9mDoDvdThdFl */
 void mDoDvdThd::create(OSPriority priority) {
-    OSCreateThread(&l_thread, (void*)main, &l_param, l_threadStack.stack + sizeof(l_threadStack), sizeof(l_threadStack), priority, 1);
+    OSCreateThread(&l_thread, main, &l_param, l_threadStack.stack + sizeof(l_threadStack), sizeof(l_threadStack), priority, 1);
     OSResumeThread(&l_thread);
 }
 

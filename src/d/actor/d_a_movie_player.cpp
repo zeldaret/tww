@@ -2685,7 +2685,7 @@ static void daMP_ReadThreadCancel() {
 static void daMP_PrepareReady(int);
 
 /* 000033B0-00003494       .text daMP_Reader__FPv */
-static void daMP_Reader(void*) {
+static void* daMP_Reader(void*) {
     daMP_THPReadBuffer* buf;
     s32 curFrame;
     s32 status;
@@ -2723,11 +2723,13 @@ static void daMP_Reader(void*) {
 
         frame++;
     }
+
+    return NULL;
 }
 
 /* 000034A0-00003550       .text daMP_CreateReadThread__Fl */
 static BOOL daMP_CreateReadThread(s32 param_0) {
-    if (!OSCreateThread(&daMP_ReadThread, (void*)daMP_Reader, 0, daMP_ReadThreadStack + sizeof(daMP_ReadThreadStack), sizeof(daMP_ReadThreadStack), param_0, 1)) {
+    if (!OSCreateThread(&daMP_ReadThread, daMP_Reader, 0, daMP_ReadThreadStack + sizeof(daMP_ReadThreadStack), sizeof(daMP_ReadThreadStack), param_0, 1)) {
 #if VERSION > VERSION_DEMO
         OSReport("Can't create read thread\n");
 #endif
@@ -2812,7 +2814,7 @@ static void daMP_VideoDecode(daMP_THPReadBuffer* readBuffer) {
 }
 
 /* 00003760-00003828       .text daMP_VideoDecoder__FPv */
-static void daMP_VideoDecoder(void*) {
+static void* daMP_VideoDecoder(void*) {
     daMP_THPReadBuffer* thpBuffer;
 
     while (TRUE) {
@@ -2841,10 +2843,12 @@ static void daMP_VideoDecoder(void*) {
         daMP_VideoDecode(thpBuffer);
         daMP_PushFreeReadBuffer(thpBuffer);
     }
+
+    return NULL;
 }
 
 /* 00003828-0000395C       .text daMP_VideoDecoderForOnMemory__FPv */
-static void daMP_VideoDecoderForOnMemory(void* param_0) {
+static void* daMP_VideoDecoderForOnMemory(void* param_0) {
     daMP_THPReadBuffer readBuffer;
     s32 readSize;
     s32 frame;
@@ -2898,19 +2902,21 @@ static void daMP_VideoDecoderForOnMemory(void* param_0) {
 
         frame++;
     }
+
+    return NULL;
 }
 
 /* 0000395C-00003A74       .text daMP_CreateVideoDecodeThread__FlPUc */
 static BOOL daMP_CreateVideoDecodeThread(s32 prio, u8* param_1) {
     if (param_1 != NULL) {
-        if (!OSCreateThread(&daMP_VideoDecodeThread, (void*)daMP_VideoDecoderForOnMemory, param_1, daMP_VideoDecodeThreadStack + sizeof(daMP_VideoDecodeThreadStack), sizeof(daMP_VideoDecodeThreadStack), prio, 1)) {
+        if (!OSCreateThread(&daMP_VideoDecodeThread, daMP_VideoDecoderForOnMemory, param_1, daMP_VideoDecodeThreadStack + sizeof(daMP_VideoDecodeThreadStack), sizeof(daMP_VideoDecodeThreadStack), prio, 1)) {
 #if VERSION > VERSION_DEMO
             OSReport("Can't create video decode thread\n");
 #endif
             return FALSE;
         }
     } else {
-        if (!OSCreateThread(&daMP_VideoDecodeThread, (void*)daMP_VideoDecoder, NULL, daMP_VideoDecodeThreadStack + sizeof(daMP_VideoDecodeThreadStack), sizeof(daMP_VideoDecodeThreadStack), prio, 1)) {
+        if (!OSCreateThread(&daMP_VideoDecodeThread, daMP_VideoDecoder, NULL, daMP_VideoDecodeThreadStack + sizeof(daMP_VideoDecodeThreadStack), sizeof(daMP_VideoDecodeThreadStack), prio, 1)) {
 #if VERSION > VERSION_DEMO
             OSReport("Can't create video decode thread\n");
 #endif
@@ -2996,7 +3002,7 @@ static void daMP_AudioDecode(daMP_THPReadBuffer* readBuffer) {
 }
 
 /* 00003CA4-00003CCC       .text daMP_AudioDecoder__FPv */
-static void daMP_AudioDecoder(void*) {
+static void* daMP_AudioDecoder(void*) {
     daMP_THPReadBuffer* buf;
 
     while (TRUE) {
@@ -3004,10 +3010,12 @@ static void daMP_AudioDecoder(void*) {
         daMP_AudioDecode(buf);
         daMP_PushReadedBuffer2(buf);
     }
+
+    return NULL;
 }
 
 /* 00003CCC-00003D74       .text daMP_AudioDecoderForOnMemory__FPv */
-static void daMP_AudioDecoderForOnMemory(void* param_0) {
+static void* daMP_AudioDecoderForOnMemory(void* param_0) {
     s32 size;
     s32 readSize;
     daMP_THPReadBuffer readBuffer;
@@ -3037,16 +3045,18 @@ static void daMP_AudioDecoderForOnMemory(void* param_0) {
         }
         frame++;
     }
+
+    return NULL;
 }
 
 /* 00003D74-00003E70       .text daMP_CreateAudioDecodeThread__FlPUc */
 static BOOL daMP_CreateAudioDecodeThread(s32 prio, u8* param_1) {
     if (param_1 != NULL) {
-        if (!OSCreateThread(&daMP_AudioDecodeThread, (void*)daMP_AudioDecoderForOnMemory, param_1, daMP_AudioDecodeThreadStack + sizeof(daMP_AudioDecodeThreadStack), sizeof(daMP_AudioDecodeThreadStack), prio, 1)) {
+        if (!OSCreateThread(&daMP_AudioDecodeThread, daMP_AudioDecoderForOnMemory, param_1, daMP_AudioDecodeThreadStack + sizeof(daMP_AudioDecodeThreadStack), sizeof(daMP_AudioDecodeThreadStack), prio, 1)) {
             return FALSE;
         }
     } else {
-        if (!OSCreateThread(&daMP_AudioDecodeThread, (void*)daMP_AudioDecoder, NULL, daMP_AudioDecodeThreadStack + sizeof(daMP_AudioDecodeThreadStack), sizeof(daMP_AudioDecodeThreadStack), prio, 1)) {
+        if (!OSCreateThread(&daMP_AudioDecodeThread, daMP_AudioDecoder, NULL, daMP_AudioDecodeThreadStack + sizeof(daMP_AudioDecodeThreadStack), sizeof(daMP_AudioDecodeThreadStack), prio, 1)) {
 #if VERSION > VERSION_DEMO
             OSReport("Can't create audio decode thread\n");
 #endif
