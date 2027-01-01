@@ -257,7 +257,7 @@ void daPirate_Flag_packet_c::draw() {
 }
 
 static void dummy() {
-    GXColor greem = COMPOUND_LITERAL(GXColor){0x00, 0xFF, 0x00, 0x80};
+    GXColor green = COMPOUND_LITERAL(GXColor){0x00, 0xFF, 0x00, 0x80};
     GXColor blue = COMPOUND_LITERAL(GXColor){0x00, 0x00, 0xFF, 0x80};
     GXColor red = COMPOUND_LITERAL(GXColor){0xFF, 0x00, 0x00, 0x80};
 }
